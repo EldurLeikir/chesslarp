@@ -294,6 +294,109 @@
     });
   }
 
+    // ---- regular chess (used by the honest bot) ----
+  function normalAttacked(r, c, by) {
+    var pd = by === "w" ? 1 : -1; // pawns capture forward only
+    for (var dc = -1; dc <= 1; dc += 2) {
+      if (board[r + pd] && board[r + pd][c + dc] === by + "p") return true;
+    }
+    var kd = [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]];
+    for (var i = 0; i < 8; i++) {
+      if (board[r + kd[i][0]] && board[r + kd[i][0]][c + kd[i][1]] === by + "n") return true;
+    }
+    for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+      if ((dr2 || dc2) && board[r + dr2] && board[r + dr2][c + dc2] === by + "k") return true;
+    }
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    for (i = 0; i < 8; i++) {
+      for (var j = 1; j < 8; j++) {
+        var rr = r + dirs[i][0] * j, cc = c + dirs[i][1] * j;
+        if (!inB(rr, cc)) break;
+        var q = board[rr][cc];
+        if (q) {
+          if (q[0] === by && (q[1] === "q" || (i >= 4 ? q[1] === "b" : q[1] === "r"))) return true;
+          break;
+        }
+      }
+    }
+    return false;
+  }
+
+  function normalKingSafe(from, to, color) {
+    var p = board[from[0]][from[1]];
+    var saved = board[to[0]][to[1]];
+    board[to[0]][to[1]] = p;
+    board[from[0]][from[1]] = null;
+    var k = null;
+    for (var r = 0; r < 8 && !k; r++) for (var c = 0; c < 8; c++) {
+      if (board[r][c] === color + "k") { k = [r, c]; break; }
+    }
+    var bad = k ? normalAttacked(k[0], k[1], color === "w" ? "b" : "w") : true;
+    board[from[0]][from[1]] = p;
+    board[to[0]][to[1]] = saved;
+    return !bad;
+  }
+
+  function normalDests(r, c) {
+    var p = board[r][c];
+    if (!p) return [];
+    var color = p[0], type = p[1];
+    var out = [];
+    function add(rr, cc) { if (inB(rr, cc)) out.push([rr, cc]); }
+    function slide(dirs) {
+      dirs.forEach(function (d) {
+        for (var i = 1; i < 8; i++) {
+          var rr = r + d[0] * i, cc = c + d[1] * i;
+          if (!inB(rr, cc)) break;
+          if (board[rr][cc]) { if (board[rr][cc][0] !== color) add(rr, cc); break; }
+          add(rr, cc);
+        }
+      });
+    }
+    if (type === "p") {
+      var dr = color === "w" ? -1 : 1; // no backwards pawns here
+      var start = color === "w" ? 6 : 1;
+      if (inB(r + dr, c) && !board[r + dr][c]) {
+        add(r + dr, c);
+        if (r === start && !board[r + 2 * dr][c]) add(r + 2 * dr, c);
+      }
+      [-1, 1].forEach(function (dc) {
+        if (inB(r + dr, c + dc) && enemyAt(r + dr, c + dc, color)) add(r + dr, c + dc);
+      });
+      if (r === (color === "w" ? 3 : 4)) { // en passant (that's regular chess too)
+        [-1, 1].forEach(function (dc) {
+          var ep = board[r][c + dc];
+          if (ep && ep[1] === "p" && ep[0] !== color && !board[r + dr][c + dc]) add(r + dr, c + dc);
+        });
+      }
+    }
+    if (type === "n") {
+      [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]].forEach(function (d) { add(r + d[0], c + d[1]); });
+    }
+    if (type === "b") slide([[1, 1], [1, -1], [-1, 1], [-1, -1]]); // blocked like normal, no jumping
+    if (type === "r") slide([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+    if (type === "q") slide([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
+    if (type === "k") {
+      for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+        if (dr2 || dc2) add(r + dr2, c + dc2);
+      }
+      // real castling: rook only, clear path, never in/through check
+      [[0, 2, 3], [7, 6, 5]].forEach(function (cs) {
+        var foe = color === "w" ? "b" : "w";
+        if (board[r][cs[0]] === color + "r" && !board[r][cs[2]] && !board[r][cs[1]] &&
+            !normalAttacked(r, c, foe) && !normalAttacked(r, cs[0], foe) &&
+            !normalAttacked(r, cs[2], foe)) {
+          add(r, cs[1]);
+        }
+      });
+    }
+    return out.filter(function (d) {
+      var t = board[d[0]][d[1]];
+      if (t && t[0] === color) return false;
+      return normalKingSafe([r, c], d, color);
+    });
+  }
+
   function hasAnyMove(color) {
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       if (board[r][c] && board[r][c][0] === color && legalDests(r, c).length) return true;
@@ -406,29 +509,30 @@
   // cheat (settings): ignores check rules and sometimes moves twice in a row
   var PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 50 };
 
-  function botMoves() {
+    function botMoves() {
     var all = [];
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       var p = board[r][c];
       if (!p || p[0] !== "b") continue;
       if (botCheat) {
-        // cheating: ignore the "can't leave your king in check" rule entirely
+        // cheating: plays larp chess just like you, ignores check rules
         pieceDests(r, c).forEach(function (d) {
           var t = board[d[0]][d[1]];
-          if (t && t[0] === p[0]) return;              // still can't land on own pieces
-          if (p[1] === "p" && !t && d[1] !== c) {      // pawn diagonals must be real captures/en passant
+          if (t && t[0] === p[0]) return;
+          if (p[1] === "p" && !t && d[1] !== c) {
             var ep = board[r][d[1]];
             if (!(ep && ep[1] === "p" && ep[0] !== p[0])) return;
           }
           all.push({ from: [r, c], to: d });
         });
       } else {
-        legalDests(r, c).forEach(function (d) { all.push({ from: [r, c], to: d }); });
+        // honest: strict regular chess only
+        normalDests(r, c).forEach(function (d) { all.push({ from: [r, c], to: d }); });
       }
     }
     return all;
   }
-
+  
   function pickBotMove(all) {
     if (difficulty === "hard") {
       var best = null, bestScore = -1e9;
