@@ -1,3 +1,4 @@
+/* === script.js === */
 // ChessLarp - larp chess: normal rules, except the house rules below.
 (function () {
   "use strict";
@@ -116,7 +117,7 @@
   //  3. A bishop may capture ANY enemy piece standing right next to it.
   //  4. A pawn may promote into a KING.
   //  5. A bishop (and the bishop half of the queen) JUMPS over anything.
-  //  6. The knight moves diagonally exactly two squares: (±2, ±2).
+  //  6. The knight moves like a normal knight (classic L-shape).
 
   // raw move patterns for a piece (pseudo-legal destinations)
   function pieceDests(r, c) {
@@ -149,8 +150,8 @@
     }
 
     if (type === "n") {
-      // rule 6: diagonal two squares only
-      [[2, 2], [2, -2], [-2, 2], [-2, -2]].forEach(function (d) { add(r + d[0], c + d[1]); });
+      // rule 6: the knight moves like a normal knight (classic L-shape)
+      [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]].forEach(function (d) { add(r + d[0], c + d[1]); });
     }
 
     if (type === "b") {
@@ -214,8 +215,8 @@
         if (pp === by + "p") return true;
       }
     }
-    // knight: diagonal two squares (rule 6)
-    var kd = [[2, 2], [2, -2], [-2, 2], [-2, -2]];
+    // knight: normal L-shaped moves (rule 6)
+    var kd = [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]];
     for (var i = 0; i < 4; i++) {
       if (board[r + kd[i][0]] && board[r + kd[i][0]][c + kd[i][1]] === by + "n") return true;
     }
@@ -374,6 +375,15 @@
 
     // game end?
     var opp = color === "w" ? "b" : "w";
+    if (!allKings(opp).length) {
+      // a cheating bot (or a promoted pawn) made the king disappear
+      gameOver = true;
+      setBubble(opp === "w"
+        ? "The bot stole your king off the board. Cheater wins 😈"
+        : "You stole the bot's king. Legend.");
+      render();
+      return true;
+    }
     var oppInCheck = inCheck(opp);
     if (!hasAnyMove(opp)) {
       gameOver = true;
@@ -391,27 +401,88 @@
     return true;
   }
 
-  // ---- the "online" bot (random-ish, easy) ----
-  function botMove() {
-    if (gameOver || mode !== "bot") return;
+  // ---- the "online" bot ----
+  // difficulty (settings): easy = random, medium = capture-hungry, hard = greedy + self-preserving
+  // cheat (settings): ignores check rules and sometimes moves twice in a row
+  var PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 50 };
+
+  function botMoves() {
     var all = [];
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      if (board[r][c] && board[r][c][0] === "b") {
+      var p = board[r][c];
+      if (!p || p[0] !== "b") continue;
+      if (botCheat) {
+        // cheating: ignore the "can't leave your king in check" rule entirely
+        pieceDests(r, c).forEach(function (d) {
+          var t = board[d[0]][d[1]];
+          if (t && t[0] === p[0]) return;              // still can't land on own pieces
+          if (p[1] === "p" && !t && d[1] !== c) {      // pawn diagonals must be real captures/en passant
+            var ep = board[r][d[1]];
+            if (!(ep && ep[1] === "p" && ep[0] !== p[0])) return;
+          }
+          all.push({ from: [r, c], to: d });
+        });
+      } else {
         legalDests(r, c).forEach(function (d) { all.push({ from: [r, c], to: d }); });
       }
     }
-    if (!all.length) return;
-    // easy: mostly random, slightly prefers captures so it feels alive
-    var caps = all.filter(function (m) { return !!board[m.to[0]][m.to[1]]; });
-    var pool = (caps.length && Math.random() < 0.5) ? caps : all;
-    var m = pool[Math.floor(Math.random() * pool.length)];
-    var promo = null;
-    if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
-      promo = ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)]; // loves the king promo
+    return all;
+  }
+
+  function pickBotMove(all) {
+    if (difficulty === "hard") {
+      var best = null, bestScore = -1e9;
+      all.forEach(function (m) {
+        var t = board[m.to[0]][m.to[1]];
+        var score = t ? PIECE_VALUE[t[1]] * 10 : 0;
+        // don't walk into a capture (unless cheating makes us fearless)
+        var moved = board[m.from[0]][m.from[1]];
+        board[m.to[0]][m.to[1]] = moved;
+        board[m.from[0]][m.from[1]] = null;
+        if (!botCheat && attacked(m.to[0], m.to[1], "w")) {
+          score -= PIECE_VALUE[moved[1]] * 6;
+        }
+        board[m.from[0]][m.from[1]] = moved;
+        board[m.to[0]][m.to[1]] = t;
+        score += Math.random() * 0.5; // tiny spice so it isn't robotic
+        if (score > bestScore) { bestScore = score; best = m; }
+      });
+      return best;
     }
-    makeMove(m.from, m.to, promo, true);
+    if (difficulty === "medium") {
+      var caps = all.filter(function (m) { return !!board[m.to[0]][m.to[1]]; });
+      var pool = (caps.length && Math.random() < 0.5) ? caps : all;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    return all[Math.floor(Math.random() * all.length)]; // easy
+  }
+
+  function botPromoFor(m) {
+    if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
+      return ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)]; // loves the king promo
+    }
+    return null;
+  }
+
+  function botMove() {
+    if (gameOver || mode !== "bot") return;
+    var all = botMoves();
+    if (!all.length) return;
+    var m = pickBotMove(all);
+    makeMove(m.from, m.to, botPromoFor(m), true);
     if (bot && !gameOver && Math.random() < 0.25) {
       setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+    }
+    // cheat perk: sometimes a sneaky second move
+    if (botCheat && !gameOver && Math.random() < 0.25) {
+      setTimeout(function () {
+        if (gameOver || mode !== "bot") return;
+        var more = botMoves();
+        if (!more.length) return;
+        var m2 = pickBotMove(more);
+        makeMove(m2.from, m2.to, botPromoFor(m2), true);
+        setBubble("Did you see that? No? Exactly. 😈");
+      }, 600);
     }
   }
 
@@ -648,6 +719,46 @@
   };
   document.getElementById("btn-mode").onclick = function () {
     document.getElementById("mode-overlay").classList.remove("hidden");
+  };
+
+  // ---- settings menu: difficulty + cheating ----
+  var difficulty = load("botDifficulty", "easy");
+  var botCheat = load("botCheat", "off") === "on";
+  var $settings = document.getElementById("settings-overlay");
+
+  function refreshSettings() {
+    document.querySelectorAll("#difficulty-choices button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.diff === difficulty);
+    });
+    document.getElementById("cheat-on").classList.toggle("active", botCheat);
+    document.getElementById("cheat-off").classList.toggle("active", !botCheat);
+  }
+  document.getElementById("btn-settings").onclick = function () {
+    refreshSettings();
+    $settings.classList.remove("hidden");
+  };
+  document.getElementById("btn-settings-done").onclick = function () {
+    $settings.classList.add("hidden");
+  };
+  document.querySelectorAll("#difficulty-choices button").forEach(function (b) {
+    b.onclick = function () {
+      difficulty = b.dataset.diff;
+      store("botDifficulty", difficulty);
+      refreshSettings();
+      if (mode === "bot") setBubble("Difficulty set to " + difficulty + ". Same elo, different brain 🧠");
+    };
+  });
+  document.getElementById("cheat-on").onclick = function () {
+    botCheat = true;
+    store("botCheat", "on");
+    refreshSettings();
+    setBubble("Cheat mode armed. The bot feels its power growing 😈");
+  };
+  document.getElementById("cheat-off").onclick = function () {
+    botCheat = false;
+    store("botCheat", "off");
+    refreshSettings();
+    setBubble("The bot promises to behave. For now. 🙂");
   };
   document.getElementById("mode-1v1").onclick = function () { startGame("1v1"); };
   document.getElementById("mode-bot").onclick = function () { startGame("bot"); };
