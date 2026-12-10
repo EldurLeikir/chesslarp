@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessLarp</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+
+    <!-- LEFT: board + players -->
+    <div class="board-col">
+      <div class="player" id="player-top">
+        <img class="avatar" id="top-avatar" alt="">
+        <span class="pname" id="top-name" title="Click to edit">Martin</span>
+        <span class="prating" id="top-rating">(250)</span>
+        <span class="flag" id="top-flag">🇧🇬</span>
+      </div>
+
+      <div class="board-wrap">
+        <div id="board" class="board">
+          <div id="coords" class="coords"></div>
+          <div id="squares" class="squares"></div>
+          <div id="hints" class="squares"></div>
+          <div id="pieces" class="pieces"></div>
+        </div>
+      </div>
+
+      <div class="player" id="player-bottom">
+        <img class="avatar" id="bottom-avatar" alt="">
+        <span class="pname" id="bottom-name" title="Click to edit">Guest</span>
+        <span class="prating" id="bottom-rating"></span>
+        <span class="flag" id="bottom-flag">🇮🇸</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: panel -->
+    <div class="side-col">
+      <img class="logo" src="img/logo.png" alt="ChessLarp">
+      <div class="panel">
+        <div class="panel-header" id="panel-title">
+          <span class="panel-icon">🤖</span> <span id="panel-mode">Play Bots</span>
+        </div>
+
+        <div class="bot-area">
+          <img class="bot-avatar" id="bot-avatar" alt="">
+          <div class="bubble" id="bubble" title="Click to edit">Pick a game mode to begin!</div>
+        </div>
+
+        <div class="opening" id="opening" title="Click to edit">Queen's Pawn Opening: Horwitz Defense</div>
+
+        <div class="moves" id="moves"></div>
+
+        <div class="controls">
+          <button id="btn-resign" title="Resign / reset board">⚑</button>
+          <button id="btn-undo" title="Undo">↩</button>
+          <button id="btn-hint" title="Hint">💡</button>
+        </div>
+        <div class="controls-small">
+          <button id="btn-flip" title="Flip board">⇅</button>
+          <button id="btn-sound" title="Toggle sound">🔊</button>
+          <button id="btn-mode" title="Change game mode" style="font-size:15px;">1v1 / Bot</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- mode picker -->
+  <div class="overlay" id="mode-overlay">
+    <div class="modal">
+      <h2>ChessLarp</h2>
+      <p>No rules, no server. Choose your battlefield.</p>
+      <div class="choices">
+        <button id="mode-1v1">🧑‍🤝‍🧑 1v1<br><small>sit &amp; play</small></button>
+        <button id="mode-bot">🌐 Online Chess<br><small>vs a pro (easy)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- promotion picker -->
+  <div class="overlay hidden" id="promo-overlay">
+    <div class="modal">
+      <h2>Promote!</h2>
+      <p>Your pawn reached the last rank. Even into a king, if you dare.</p>
+      <div class="choices">
+        <button data-promo="q">Queen</button>
+        <button data-promo="r">Rook</button>
+        <button data-promo="b">Bishop</button>
+        <button data-promo="n">Knight</button>
+        <button data-promo="k">King 👑</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

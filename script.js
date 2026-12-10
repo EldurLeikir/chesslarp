@@ -1,0 +1,747 @@
+// ChessLarp - larp chess: normal rules, except the house rules below.
+(function () {
+  "use strict";
+
+  var PIECE_URL = "https://assets-themes.chess.com/image/ejgfv/150/";
+  var START = [
+    "rnbqkbnr",
+    "pppppppp",
+    "........",
+    "........",
+    "........",
+    "........",
+    "PPPPPPPP",
+    "RNBQKBNR"
+  ];
+  var HINTS = [
+    "Best move: whatever you want 😎",
+    "Play the knight. Always the knight.",
+    "Have you considered sacrificing the queen?",
+    "Engine says: trust your gut.",
+    "Hint: it's forced mate in 47 (trust me)."
+  ];
+
+  // ---- the pros ----
+  var BOTS = [
+    { name: "Magnus Carlsen", key: "magnus", elo: 2804, img: "img/mc_player.jpg", flag: "🇳🇴",
+      taunts: ["I could play this blindfolded.", " Simply, simply excellent.", "Just slightly easier than my usual opponents.", "Hmm, interesting choice."] },
+    { name: "Hikaru", key: "hikaru", elo: 2792, img: "img/hik_player.jpg", flag: "🇺🇸",
+      taunts: ["Gotta go fast!", "Bongcloud theory says hi.", "Pog through the middlegame!", "Okay okay okay."] },
+    { name: "GothamChess", key: "gotham", elo: 2318, img: "img/gc_player.jpg", flag: "🇺🇸",
+      taunts: ["THE ROOK! Ladies and gentlemen.", "That was a brilliant move. Score it!", "Watch this, chat.", "London system enjoyers rise up."] }
+  ];
+
+  // ---- state ----
+  var board;            // board[row][col], row 0 = rank 8. value: "wp","bk",... or null
+  var flipped = false;
+  var moves = [];       // {san, color, from:[r,c], to:[r,c]}
+  var history = [];     // snapshots for undo
+  var lastMove = null;
+  var selected = null;  // [r,c]
+  var soundOn = true;
+  var mode = null;      // "1v1" | "bot"
+  var bot = null;       // BOTS entry in bot mode
+  var gameOver = false;
+  var pendingPromo = null; // {from, to}
+  var legalCache = null;   // legal moves for selected: [[r,c],...]
+
+  // ---- elements ----
+  var $squares = document.getElementById("squares");
+  var $hints = document.getElementById("hints");
+  var $pieces = document.getElementById("pieces");
+  var $coords = document.getElementById("coords");
+  var $board = document.getElementById("board");
+  var $moves = document.getElementById("moves");
+
+  // ---- sounds ----
+  var sounds = {};
+  ["move-self", "move-opponent", "capture", "castle", "premove"].forEach(function (n) {
+    sounds[n] = new Audio("sounds/" + n + ".mp3");
+  });
+  function play(name) {
+    if (!soundOn) return;
+    var a = sounds[name];
+    try { a.currentTime = 0; a.play().catch(function () {}); } catch (e) {}
+  }
+
+  // ---- helpers ----
+  function freshBoard() {
+    return START.map(function (row) {
+      return row.split("").map(function (ch) {
+        if (ch === ".") return null;
+        var white = ch === ch.toUpperCase();
+        return (white ? "w" : "b") + ch.toLowerCase();
+      });
+    });
+  }
+  function snapshot() {
+    return JSON.stringify({ board: board, moves: moves, lastMove: lastMove });
+  }
+  function restore(s) {
+    var o = JSON.parse(s);
+    board = o.board; moves = o.moves; lastMove = o.lastMove;
+  }
+  function sqName(r, c) { return "abcdefgh"[c] + (8 - r); }
+  function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+  function enemyAt(r, c, color) { var p = board[r] && board[r][c]; return !!p && p[0] !== color; }
+  function findKing(color) {
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var p = board[r][c];
+      if (p === color + "k") return [r, c];
+    }
+    return null;
+  }
+  function allKings(color) {
+    var out = [];
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      if (board[r][c] === color + "k") out.push([r, c]);
+    }
+    return out;
+  }
+
+  // visual position of a board square (accounts for flip)
+  function vis(r, c) { return flipped ? [7 - r, 7 - c] : [r, c]; }
+  var unvis = vis;
+  function placeEl(el, r, c) {
+    var v = vis(r, c);
+    el.style.left = v[1] * 12.5 + "%";
+    el.style.top = v[0] * 12.5 + "%";
+  }
+
+  // ================= LARP RULES =================
+  // Normal chess legality, EXCEPT:
+  //  1. You may castle while in / through check, and "castle" with ANY piece
+  //     parked on the corner square (the king still does the two-square ride).
+  //  2. Pawns may move (and capture) backwards, one or two squares.
+  //  3. A bishop may capture ANY enemy piece standing right next to it.
+  //  4. A pawn may promote into a KING.
+  //  5. A bishop (and the bishop half of the queen) JUMPS over anything.
+  //  6. The knight moves diagonally exactly two squares: (±2, ±2).
+
+  // raw move patterns for a piece (pseudo-legal destinations)
+  function pieceDests(r, c) {
+    var p = board[r][c];
+    var color = p[0], type = p[1];
+    var out = [];
+    function add(rr, cc) { if (inB(rr, cc) && !(rr === r && cc === c)) out.push([rr, cc]); }
+
+    if (type === "p") {
+      // rule 2: forward AND backward, 1 or 2 squares
+      [1, -1].forEach(function (dr) {
+        if (inB(r + dr, c) && !board[r + dr][c]) {
+          add(r + dr, c);
+          var r2 = r + 2 * dr;
+          if (inB(r2, c) && !board[r2][c]) add(r2, c); // double push always allowed (larp)
+        }
+      });
+      // diagonal captures forward and backward, incl. en passant
+      [1, -1].forEach(function (dr) {
+        [-1, 1].forEach(function (dc) {
+          var rr = r + dr, cc = c + dc;
+          if (!inB(rr, cc)) return;
+          if (enemyAt(rr, cc, color)) add(rr, cc);
+          else if (!board[rr][cc]) {
+            var ep = board[r][cc];
+            if (ep && ep[1] === "p" && ep[0] !== color) add(rr, cc); // en passant
+          }
+        });
+      });
+    }
+
+    if (type === "n") {
+      // rule 6: diagonal two squares only
+      [[2, 2], [2, -2], [-2, 2], [-2, -2]].forEach(function (d) { add(r + d[0], c + d[1]); });
+    }
+
+    if (type === "b") {
+      // rule 5 + 3: slides through anything diagonally; captures any adjacent enemy
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) {
+        for (var i = 1; i < 8; i++) add(r + d[0] * i, c + d[1] * i);
+      });
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+        if (dr || dc) add(r + dr, c + dc); // adjacent: capture-only checked later
+      }
+    }
+
+    if (type === "r") {
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        for (var i = 1; i < 8; i++) {
+          var rr = r + d[0] * i, cc = c + d[1] * i;
+          if (!inB(rr, cc)) break;
+          if (board[rr][cc]) { if (enemyAt(rr, cc, color)) out.push([rr, cc]); break; }
+          out.push([rr, cc]);
+        }
+      });
+    }
+
+    if (type === "q") {
+      // rook half: normal. bishop half: jumps (rule 5).
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        for (var i = 1; i < 8; i++) {
+          var rr = r + d[0] * i, cc = c + d[1] * i;
+          if (!inB(rr, cc)) break;
+          if (board[rr][cc]) { if (enemyAt(rr, cc, color)) out.push([rr, cc]); break; }
+          out.push([rr, cc]);
+        }
+      });
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) {
+        for (var i = 1; i < 8; i++) add(r + d[0] * i, c + d[1] * i);
+      });
+    }
+
+    if (type === "k") {
+      for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+        if (dr2 || dc2) add(r + dr2, c + dc2);
+      }
+      // rule 1: castle with the piece on the corner (rook, knight, anything friendly)
+      [[0, 2, 3], [7, 6, 5]].forEach(function (cs) {
+        var corner = board[r][cs[0]];
+        if (corner && corner[0] === color && corner[1] !== "k" && !board[r][cs[2]] && !board[r][cs[1]]) {
+          out.push([r, cs[1]]);
+        }
+      });
+    }
+    return out;
+  }
+
+  // is (r,c) attacked by color?
+  function attacked(r, c, by) {
+    // pawns capture diagonally both ways (rule 2)
+    [1, -1].forEach(function () {});
+    for (var dr = -1; dr <= 1; dr += 2) {
+      for (var dc = -1; dc <= 1; dc += 2) {
+        var pp = board[r + dr] && board[r + dr][c + dc];
+        if (pp === by + "p") return true;
+      }
+    }
+    // knight: diagonal two squares (rule 6)
+    var kd = [[2, 2], [2, -2], [-2, 2], [-2, -2]];
+    for (var i = 0; i < 4; i++) {
+      if (board[r + kd[i][0]] && board[r + kd[i][0]][c + kd[i][1]] === by + "n") return true;
+    }
+    // king adjacency
+    for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+      if ((dr2 || dc2) && board[r + dr2] && board[r + dr2][c + dc2] === by + "k") return true;
+    }
+    // bishop lines jump over anything (rule 5), plus adjacent bishop (rule 3)
+    var bd = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    for (i = 0; i < 4; i++) {
+      for (var j = 1; j < 8; j++) {
+        var rr = r + bd[i][0] * j, cc = c + bd[i][1] * j;
+        if (!inB(rr, cc)) break;
+        if (board[rr][cc] === by + "b") return true;
+      }
+    }
+    // rook lines (blocked)
+    var rd = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (i = 0; i < 4; i++) {
+      for (j = 1; j < 8; j++) {
+        var r2 = r + rd[i][0] * j, c2 = c + rd[i][1] * j;
+        if (!inB(r2, c2)) break;
+        var q = board[r2][c2];
+        if (q) {
+          if (q === by + "r" || q === by + "q") return true;
+          break;
+        }
+      }
+    }
+    // queen diagonal lines jump over anything (rule 5)
+    for (i = 0; i < 4; i++) {
+      for (j = 1; j < 8; j++) {
+        var r3 = r + bd[i][0] * j, c3 = c + bd[i][1] * j;
+        if (!inB(r3, c3)) break;
+        if (board[r3][c3] === by + "q") return true;
+      }
+    }
+    return false;
+  }
+
+  // does applying from->to leave `color` in check? castling is exempt (rule 1)
+  function leavesCheck(from, to, color) {
+    var p = board[from[0]][from[1]];
+    var cornerCol = to[1] < from[1] ? 0 : 7;
+    var corner = board[from[0]][cornerCol];
+    var isCastle = p[1] === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2 &&
+      corner && corner[0] === color;
+    if (isCastle) return false; // rule 1: castling in check is fine
+    var saved = board[to[0]][to[1]];
+    board[to[0]][to[1]] = p;
+    board[from[0]][from[1]] = null;
+    var bad = allKings(color).some(function (k) { return attacked(k[0], k[1], color === "w" ? "b" : "w"); });
+    board[from[0]][from[1]] = p;
+    board[to[0]][to[1]] = saved;
+    return bad;
+  }
+
+  // legal destinations for the piece at (r,c)
+  function legalDests(r, c) {
+    var p = board[r][c];
+    if (!p) return [];
+    var color = p[0];
+    return pieceDests(r, c).filter(function (d) {
+      var t = board[d[0]][d[1]];
+      if (t && t[0] === color) {
+        // only exception: nothing. own pieces block (bishop adjacency is capture-only of enemies)
+        return false;
+      }
+      // pawn diagonal to empty square must be a real en passant (already filtered in pieceDests)
+      if (p[1] === "p" && !t && d[1] !== c) {
+        var ep = board[r][d[1]];
+        if (!(ep && ep[1] === "p" && ep[0] !== color)) return false;
+      }
+      return !leavesCheck([r, c], d, color);
+    });
+  }
+
+  function hasAnyMove(color) {
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      if (board[r][c] && board[r][c][0] === color && legalDests(r, c).length) return true;
+    }
+    return false;
+  }
+  function inCheck(color) {
+    return allKings(color).some(function (k) { return attacked(k[0], k[1], color === "w" ? "b" : "w"); });
+  }
+
+  // ---- making a move ----
+  function makeMove(from, to, promoChoice) {
+    var piece = board[from[0]][from[1]];
+    if (!piece) return false;
+    var dests = legalDests(from[0], from[1]);
+    var ok = dests.some(function (d) { return d[0] === to[0] && d[1] === to[1]; });
+    if (!ok) return false;
+
+    var color = piece[0], type = piece[1];
+    var target = board[to[0]][to[1]];
+    var capture = !!target;
+    var isCastle = type === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2;
+
+    // promotion: ask (rule 4, includes king)
+    if (type === "p" && (to[0] === 0 || to[0] === 7) && !promoChoice) {
+      pendingPromo = { from: from, to: to };
+      document.getElementById("promo-overlay").classList.remove("hidden");
+      return true;
+    }
+
+    history.push(snapshot());
+
+    // en passant
+    if (type === "p" && !target && from[1] !== to[1]) {
+      var ep = board[from[0]][to[1]];
+      if (ep && ep[1] === "p" && ep[0] !== color) {
+        board[from[0]][to[1]] = null;
+        capture = true;
+      }
+    }
+
+    board[to[0]][to[1]] = piece;
+    board[from[0]][from[1]] = null;
+
+    var san;
+    if (isCastle) {
+      var kingside = to[1] > from[1];
+      var rookFrom = kingside ? 7 : 0;
+      var rookTo = kingside ? to[1] - 1 : to[1] + 1;
+      board[to[0]][rookTo] = board[to[0]][rookFrom];
+      board[to[0]][rookFrom] = null;
+      san = kingside ? "O-O" : "O-O-O";
+    } else {
+      san = (type === "p" ? (capture ? "abcdefgh"[from[1]] : "") : type.toUpperCase()) +
+            (capture ? "x" : "") + sqName(to[0], to[1]);
+    }
+
+    if (type === "p" && (to[0] === 0 || to[0] === 7)) {
+      board[to[0]][to[1]] = color + promoChoice;
+      san += "=" + promoChoice.toUpperCase();
+    }
+
+    moves.push({ san: san, color: color, from: from, to: to });
+    lastMove = { from: from, to: to };
+    selected = null;
+    legalCache = null;
+
+    var lastColor = moves.length > 1 ? moves[moves.length - 2].color : "b";
+    if (isCastle) play("castle");
+    else if (capture) play("capture");
+    else if (color === lastColor) play("premove");
+    else play(color === "w" ? "move-self" : "move-opponent");
+
+    // game end?
+    var opp = color === "w" ? "b" : "w";
+    var oppInCheck = inCheck(opp);
+    if (!hasAnyMove(opp)) {
+      gameOver = true;
+      if (oppInCheck) {
+        setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
+      } else {
+        setBubble("Stalemate. Nobody wins, everybody larps.");
+      }
+    } else if (oppInCheck) {
+      setBubble("CHECK! Your king is under attack 🩸");
+    }
+
+    render();
+    if (!gameOver && mode === "bot" && color === "w") setTimeout(botMove, 700);
+    return true;
+  }
+
+  // ---- the "online" bot (random-ish, easy) ----
+  function botMove() {
+    if (gameOver || mode !== "bot") return;
+    var all = [];
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      if (board[r][c] && board[r][c][0] === "b") {
+        legalDests(r, c).forEach(function (d) { all.push({ from: [r, c], to: d }); });
+      }
+    }
+    if (!all.length) return;
+    // easy: mostly random, slightly prefers captures so it feels alive
+    var caps = all.filter(function (m) { return !!board[m.to[0]][m.to[1]]; });
+    var pool = (caps.length && Math.random() < 0.5) ? caps : all;
+    var m = pool[Math.floor(Math.random() * pool.length)];
+    var promo = null;
+    if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
+      promo = ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)]; // loves the king promo
+    }
+    makeMove(m.from, m.to, promo);
+    if (bot && !gameOver && Math.random() < 0.25) {
+      setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+    }
+  }
+
+  // ---- rendering ----
+  function render() {
+    // squares (last move + selection + check)
+    $squares.innerHTML = "";
+    var kings = allKindsOfKingsInCheckSquares();
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var cls = null;
+        if (lastMove && ((lastMove.from[0] === r && lastMove.from[1] === c) ||
+                         (lastMove.to[0] === r && lastMove.to[1] === c))) cls = "last";
+        if (selected && selected[0] === r && selected[1] === c) cls = "selected";
+        if (kings.some(function (k) { return k[0] === r && k[1] === c; })) cls = "check";
+        if (!cls) continue;
+        var s = document.createElement("div");
+        s.className = "sq " + cls;
+        placeEl(s, r, c);
+        $squares.appendChild(s);
+      }
+    }
+
+    // legal move dots
+    $hints.innerHTML = "";
+    if (selected && legalCache) {
+      legalCache.forEach(function (d) {
+        var h = document.createElement("div");
+        h.className = board[d[0]][d[1]] ? "ring" : "dot";
+        placeEl(h, d[0], d[1]);
+        $hints.appendChild(h);
+      });
+    }
+
+    // coordinates
+    $coords.innerHTML = "";
+    for (var i = 0; i < 8; i++) {
+      var rr = unvis(i, 0);
+      var rank = document.createElement("div");
+      rank.className = "coord rank " + (i % 2 === 0 ? "on-light" : "on-dark");
+      rank.textContent = 8 - rr[0];
+      rank.style.top = i * 12.5 + 0.5 + "%";
+      $coords.appendChild(rank);
+
+      var ff = unvis(7, i);
+      var file = document.createElement("div");
+      file.className = "coord file " + ((7 + i) % 2 === 0 ? "on-light" : "on-dark");
+      file.textContent = "abcdefgh"[ff[1]];
+      file.style.left = i * 12.5 + "%";
+      file.style.width = "12.5%";
+      file.style.right = "auto";
+      file.style.textAlign = "right";
+      file.style.paddingRight = "0.6%";
+      file.style.bottom = "0.5%";
+      $coords.appendChild(file);
+    }
+
+    // pieces
+    $pieces.innerHTML = "";
+    for (r = 0; r < 8; r++) {
+      for (c = 0; c < 8; c++) {
+        var p = board[r][c];
+        if (!p) continue;
+        var el = document.createElement("div");
+        el.className = "piece";
+        el.style.backgroundImage = "url(" + PIECE_URL + p + ".png)";
+        el.dataset.r = r; el.dataset.c = c;
+        placeEl(el, r, c);
+        $pieces.appendChild(el);
+      }
+    }
+
+    renderMoves();
+  }
+
+  function allKindsOfKingsInCheckSquares() {
+    var out = [];
+    ["w", "b"].forEach(function (col) {
+      allKings(col).forEach(function (k) {
+        if (attacked(k[0], k[1], col === "w" ? "b" : "w")) out.push(k);
+      });
+    });
+    return out;
+  }
+
+  function renderMoves() {
+    $moves.innerHTML = "";
+    var rows = [];
+    moves.forEach(function (m, idx) {
+      var row = rows[rows.length - 1];
+      if (m.color === "w") {
+        row = { w: m, widx: idx };
+        rows.push(row);
+      } else {
+        if (!row || row.b) { row = {}; rows.push(row); }
+        row.b = m; row.bidx = idx;
+      }
+    });
+    rows.forEach(function (row, i) {
+      var d = document.createElement("div");
+      d.className = "move-row";
+      d.innerHTML = '<span class="move-num">' + (i + 1) + ".</span>" +
+        mvHtml(row.w, row.widx) + mvHtml(row.b, row.bidx);
+      $moves.appendChild(d);
+    });
+    $moves.scrollTop = $moves.scrollHeight;
+  }
+  function mvHtml(m, idx) {
+    if (!m) return "<span></span>";
+    var cur = idx === moves.length - 1 ? " current" : "";
+    return '<span class="mv' + cur + '">' + m.san + "</span>";
+  }
+
+  // ---- input: click + drag ----
+  var drag = null;
+
+  function squareFromEvent(e) {
+    var rect = $board.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width;
+    var y = (e.clientY - rect.top) / rect.height;
+    if (x < 0 || x >= 1 || y < 0 || y >= 1) return null;
+    var v = [Math.floor(y * 8), Math.floor(x * 8)];
+    return unvis(v[0], v[1]);
+  }
+
+  function humanTurn() {
+    if (gameOver || pendingPromo) return false;
+    if (mode === "bot") return moves.length % 2 === 0; // human is white
+    return true;
+  }
+
+  $board.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    if (!mode) return; // must pick a mode first
+    var sq = squareFromEvent(e);
+    if (!sq) return;
+    var piece = board[sq[0]][sq[1]];
+
+    // click-to-move: a piece is already selected
+    if (selected && legalCache) {
+      var isDest = legalCache.some(function (d) { return d[0] === sq[0] && d[1] === sq[1]; });
+      if (isDest && humanTurn()) {
+        makeMove(selected, sq);
+        return;
+      }
+    }
+
+    if (!piece || !humanTurn()) { if (!piece) { selected = null; legalCache = null; render(); } return; }
+
+    selected = sq;
+    legalCache = legalDests(sq[0], sq[1]);
+    render();
+
+    var el = $pieces.querySelector('.piece[data-r="' + sq[0] + '"][data-c="' + sq[1] + '"]');
+    if (!el) return;
+    var rect = $board.getBoundingClientRect();
+    drag = { el: el, from: sq, rect: rect, moved: false, startX: e.clientX, startY: e.clientY };
+    el.classList.add("dragging");
+    moveDrag(e);
+    try { $board.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+
+  function moveDrag(e) {
+    if (!drag) return;
+    var size = drag.rect.width / 8;
+    var x = e.clientX - drag.rect.left - size / 2;
+    var y = e.clientY - drag.rect.top - size / 2;
+    drag.el.style.left = (x / drag.rect.width) * 100 + "%";
+    drag.el.style.top = (y / drag.rect.height) * 100 + "%";
+    if (Math.abs(e.clientX - drag.startX) + Math.abs(e.clientY - drag.startY) > 4) drag.moved = true;
+  }
+
+  $board.addEventListener("pointermove", moveDrag);
+
+  $board.addEventListener("pointerup", function (e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    d.el.classList.remove("dragging");
+    var sq = squareFromEvent(e);
+    var legal = legalDests(d.from[0], d.from[1]);
+    var isDest = sq && legal.some(function (x) { return x[0] === sq[0] && x[1] === sq[1]; });
+    if (d.moved && sq && isDest && humanTurn()) {
+      makeMove(d.from, sq);
+      if (board[d.from[0]] && board[d.from[0]][d.from[1]]) render(); // snap back
+    } else {
+      render(); // plain click (or illegal drop): keep selection, snap back
+    }
+  });
+
+  // ---- promotion choice ----
+  document.querySelectorAll("#promo-overlay button").forEach(function (b) {
+    b.onclick = function () {
+      var pp = pendingPromo;
+      pendingPromo = null;
+      document.getElementById("promo-overlay").classList.add("hidden");
+      if (pp) makeMove(pp.from, pp.to, b.dataset.promo);
+    };
+  });
+
+  // ---- buttons ----
+  document.getElementById("btn-undo").onclick = function () {
+    if (pendingPromo) return;
+    if (!history.length) return;
+    restore(history.pop());
+    if (mode === "bot" && history.length && moves.length && moves[moves.length - 1].color === "b") {
+      restore(history.pop()); // undo bot reply too
+    }
+    gameOver = false;
+    selected = null; legalCache = null;
+    render();
+  };
+  document.getElementById("btn-resign").onclick = function () {
+    if (!confirm("Resign and reset the board?")) return;
+    startGame(mode || "1v1");
+  };
+  document.getElementById("btn-flip").onclick = function () {
+    flipped = !flipped;
+    if (mode !== "bot") swapPlayers();
+    render();
+  };
+  document.getElementById("btn-hint").onclick = function () {
+    setBubble(HINTS[Math.floor(Math.random() * HINTS.length)]);
+  };
+  document.getElementById("btn-sound").onclick = function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+  };
+  document.getElementById("btn-mode").onclick = function () {
+    document.getElementById("mode-overlay").classList.remove("hidden");
+  };
+  document.getElementById("mode-1v1").onclick = function () { startGame("1v1"); };
+  document.getElementById("mode-bot").onclick = function () { startGame("bot"); };
+
+  // ---- editable text (saved in this browser only) ----
+  function store(k, v) { try { localStorage.setItem("chesslarp_" + k, v); } catch (e) {} }
+  function load(k, d) { try { var v = localStorage.getItem("chesslarp_" + k); return v === null ? d : v; } catch (e) { return d; } }
+
+  function setBubble(t) { document.getElementById("bubble").textContent = t; }
+
+  function editable(id, key, transform) {
+    var el = document.getElementById(id);
+    var saved = load(key, null);
+    if (saved !== null) el.textContent = saved;
+    el.addEventListener("click", function () {
+      if (el.dataset.locked === "1") return; // bot name is not editable
+      var v = prompt("Edit text:", el.textContent);
+      if (v === null) return;
+      el.textContent = transform ? transform(v) : v;
+      store(key, el.textContent);
+      if (id === "top-name" || id === "bottom-name") refreshAvatars();
+    });
+  }
+  editable("top-name", "topName");
+  editable("top-rating", "topRating", function (v) { return v && v.charAt(0) !== "(" ? "(" + v + ")" : v; });
+  editable("bottom-name", "bottomName");
+  editable("bottom-rating", "bottomRating", function (v) { return v && v.charAt(0) !== "(" ? "(" + v + ")" : v; });
+  editable("bubble", "bubble");
+  editable("opening", "opening");
+
+  // ---- avatars ----
+  function letterAvatar(name, hue) {
+    var letter = (name || "?").trim().charAt(0).toUpperCase() || "?";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">' +
+      '<rect width="64" height="64" fill="hsl(' + hue + ',45%,40%)"/>' +
+      '<text x="32" y="44" font-size="34" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">' +
+      letter.replace(/[<>&]/g, "") + "</text></svg>";
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+  function setImg(id, src, fallback) {
+    var img = document.getElementById(id);
+    img.onerror = function () { img.onerror = null; img.src = fallback; };
+    img.src = src;
+  }
+  function refreshAvatars() {
+    var tn = document.getElementById("top-name").textContent;
+    var bn = document.getElementById("bottom-name").textContent;
+    setImg("top-avatar", mode === "bot" && bot ? bot.img : letterAvatar(tn, 20), letterAvatar(tn, 20));
+    setImg("bottom-avatar", letterAvatar(bn, 210), letterAvatar(bn, 210));
+    setImg("bot-avatar", mode === "bot" && bot ? bot.img : letterAvatar(tn, 20), letterAvatar(tn, 20));
+  }
+
+  function swapPlayers() {
+    var pairs = [["top-name", "bottom-name"], ["top-rating", "bottom-rating"]];
+    pairs.forEach(function (p) {
+      var a = document.getElementById(p[0]), b = document.getElementById(p[1]);
+      var t = a.textContent; a.textContent = b.textContent; b.textContent = t;
+      store(a.id === "top-name" ? "topName" : "topRating", a.textContent);
+      store(b.id === "bottom-name" ? "bottomName" : "bottomRating", b.textContent);
+    });
+    refreshAvatars();
+  }
+
+  // ---- game setup ----
+  function startGame(m) {
+    mode = m;
+    gameOver = false;
+    pendingPromo = null;
+    document.getElementById("mode-overlay").classList.add("hidden");
+    board = freshBoard();
+    moves = []; history = []; lastMove = null; selected = null; legalCache = null;
+
+    if (m === "bot") {
+      bot = BOTS[Math.floor(Math.random() * BOTS.length)]; // random pro
+      flipped = false;
+      // bot takes the top (black) seat
+      var topName = document.getElementById("top-name");
+      var topRating = document.getElementById("top-rating");
+      var topFlag = document.getElementById("top-flag");
+      topName.textContent = bot.name;
+      topName.dataset.locked = "1";
+      topRating.textContent = "(" + bot.elo + ")";
+      topRating.dataset.locked = "1";
+      topFlag.textContent = bot.flag;
+      document.getElementById("panel-mode").textContent = "Online Chess";
+      setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
+      refreshAvatars();
+      setTimeout(function () {
+        setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+      }, 2500);
+    } else {
+      bot = null;
+      document.getElementById("top-name").dataset.locked = "";
+      document.getElementById("top-rating").dataset.locked = "";
+      document.getElementById("top-flag").textContent = "🇧🇬";
+      if (load("topName", null) !== null) document.getElementById("top-name").textContent = load("topName", "Martin");
+      if (load("topRating", null) !== null) document.getElementById("top-rating").textContent = load("topRating", "(250)");
+      document.getElementById("panel-mode").textContent = "1v1 Local";
+      setBubble("Pass the device. White moves first. House rules apply 😏");
+      refreshAvatars();
+    }
+    render();
+  }
+
+  refreshAvatars();
+  board = freshBoard();
+  render();
+  // mode overlay is shown by default; startGame() runs when the user picks one
+})();
