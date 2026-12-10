@@ -1,11 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChessLarp</title>
-  <link rel="icon" href="/logo.png">
-  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="layout">
@@ -61,6 +53,7 @@
         <div class="controls-small">
           <button id="btn-flip" title="Flip board">⇅</button>
           <button id="btn-sound" title="Toggle sound">🔊</button>
+          <button id="btn-settings" title="Settings">⚙️</button>
           <button id="btn-mode" title="Change game mode" style="font-size:15px;">1v1 / Bot</button>
         </div>
       </div>
@@ -95,6 +88,28 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
-</body>
-</html>
+  <!-- settings menu -->
+  <div class="overlay hidden" id="settings-overlay">
+    <div class="modal">
+      <h2>⚙️ Settings</h2>
+      <p>Difficulty changes how the bot thinks. The elo on the scoreboard is pure bravado.</p>
+
+      <div class="settings-label">Bot difficulty</div>
+      <div class="choices" id="difficulty-choices">
+        <button data-diff="easy">Easy</button>
+        <button data-diff="medium">Medium</button>
+        <button data-diff="hard">Hard</button>
+      </div>
+
+      <div class="settings-label">Bot cheating</div>
+      <div class="choices">
+        <button id="cheat-off">Honest 🙂</button>
+        <button id="cheat-on">Cheater 😈</button>
+      </div>
+      <p class="settings-hint">A cheating bot ignores check rules and sometimes moves twice in a row. Fight fire with fire.</p>
+
+      <div class="choices" style="margin-top:8px;">
+        <button id="btn-settings-done">Done</button>
+      </div>
+    </div>
+  </div>
