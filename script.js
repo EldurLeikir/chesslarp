@@ -23,12 +23,12 @@
 
   // ---- the pros ----
   var BOTS = [
-    { name: "Magnus Carlsen", key: "magnus", elo: 2804, img: "img/mc_player.jpg", flag: "🇳🇴",
+    { name: "Magnus Carlsen", key: "magnus", elo: 2804, img: "mc_player.jpg", flag: "🇳🇴",
       taunts: ["I could play this blindfolded.", " Simply, simply excellent.", "Just slightly easier than my usual opponents.", "Hmm, interesting choice."] },
-    { name: "Hikaru", key: "hikaru", elo: 2792, img: "img/hik_player.jpg", flag: "🇺🇸",
-      taunts: ["Gotta go fast!", "Bongcloud theory says hi.", "Pog through the middlegame!", "Okay okay okay."] },
-    { name: "GothamChess", key: "gotham", elo: 2318, img: "img/gc_player.jpg", flag: "🇺🇸",
-      taunts: ["THE ROOK! Ladies and gentlemen.", "That was a brilliant move. Score it!", "Watch this, chat.", "London system enjoyers rise up."] }
+    { name: "Hikaru", key: "hikaru", elo: 2792, img: "hik_player.jpg", flag: "🇺🇸",
+      taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."] },
+    { name: "GothamChess", key: "gotham", elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
+      taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] }
   ];
 
   // ---- state ----
@@ -56,7 +56,7 @@
   // ---- sounds ----
   var sounds = {};
   ["move-self", "move-opponent", "capture", "castle", "premove"].forEach(function (n) {
-    sounds[n] = new Audio("sounds/" + n + ".mp3");
+    sounds[n] = new Audio("" + n + ".mp3");
   });
   function play(name) {
     if (!soundOn) return;
