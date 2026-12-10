@@ -1,3 +1,4 @@
+/* === style.css === */
 :root {
   --bg: #302e2b;
   --panel: #262421;
@@ -417,4 +418,27 @@ button:active {
   .layout { flex-direction: column; align-items: center; }
   .side-col { width: var(--board); }
   .panel { height: 420px; }
+}
+
+/* ---------- settings menu ---------- */
+.settings-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 14px 0 8px;
+}
+.settings-hint {
+  margin-top: 14px !important;
+  font-size: 12px !important;
+  color: #8f8d8a !important;
+}
+.modal .choices button.active {
+  background: #7fa650;
+  color: #fff;
+  box-shadow: 0 3px 0 #5c7a39;
+}
+.modal .choices button.active:hover {
+  background: #8bb45c;
 }
