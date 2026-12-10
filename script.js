@@ -304,9 +304,15 @@
   }
 
   // ---- making a move ----
-  function makeMove(from, to, promoChoice) {
+  // isBot: true only when the engine makes its own move (black, bot mode)
+  function makeMove(from, to, promoChoice, isBot) {
     var piece = board[from[0]][from[1]];
     if (!piece) return false;
+
+    var color0 = piece[0];
+    // hard gate: the engine owns black in bot mode, humans may never move it
+    if (mode === "bot" && color0 === "b" && !isBot) return false;
+
     var dests = legalDests(from[0], from[1]);
     var ok = dests.some(function (d) { return d[0] === to[0] && d[1] === to[1]; });
     if (!ok) return false;
@@ -403,7 +409,7 @@
     if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
       promo = ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)]; // loves the king promo
     }
-    makeMove(m.from, m.to, promo);
+    makeMove(m.from, m.to, promo, true);
     if (bot && !gameOver && Math.random() < 0.25) {
       setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
     }
@@ -531,10 +537,12 @@
     return unvis(v[0], v[1]);
   }
 
-  function humanTurn() {
+  // whose turn is it, and can a human act for that color right now?
+  function sideToMove() { return moves.length % 2 === 0 ? "w" : "b"; }
+  function humanTurn(color) {
     if (gameOver || pendingPromo) return false;
-    if (mode === "bot") return moves.length % 2 === 0; // human is white
-    return true;
+    if (mode === "bot") return sideToMove() === "w"; // human is white only
+    return !color || color === sideToMove(); // 1v1: both humans, but still in turn order
   }
 
   $board.addEventListener("pointerdown", function (e) {
@@ -553,7 +561,10 @@
       }
     }
 
-    if (!piece || !humanTurn()) { if (!piece) { selected = null; legalCache = null; render(); } return; }
+    // only the side to move may pick up a piece (blocks black in bot mode)
+    if (piece && !humanTurn(piece[0])) { selected = null; legalCache = null; render(); return; }
+
+    if (!piece) { selected = null; legalCache = null; render(); return; }
 
     selected = sq;
     legalCache = legalDests(sq[0], sq[1]);
@@ -586,9 +597,10 @@
     var d = drag; drag = null;
     d.el.classList.remove("dragging");
     var sq = squareFromEvent(e);
-    var legal = legalDests(d.from[0], d.from[1]);
+    var dragPiece = board[d.from[0]] && board[d.from[0]][d.from[1]];
+    var legal = dragPiece ? legalDests(d.from[0], d.from[1]) : [];
     var isDest = sq && legal.some(function (x) { return x[0] === sq[0] && x[1] === sq[1]; });
-    if (d.moved && sq && isDest && humanTurn()) {
+    if (d.moved && sq && isDest && humanTurn(dragPiece && dragPiece[0])) {
       makeMove(d.from, sq);
       if (board[d.from[0]] && board[d.from[0]][d.from[1]]) render(); // snap back
     } else {
