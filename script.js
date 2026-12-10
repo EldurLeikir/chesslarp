@@ -563,7 +563,9 @@
 
   function botPromoFor(m) {
     if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
-      return ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)]; // loves the king promo
+      return botCheat
+        ? ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)] // larp promo
+        : ["q", "q", "q", "r", "n", "b"][Math.floor(Math.random() * 6)]; // regular promo
     }
     return null;
   }
