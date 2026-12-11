@@ -1,4 +1,3 @@
-/* === script.js === */
 // ChessLarp - larp chess: normal rules, except the house rules below.
 (function () {
   "use strict";
@@ -32,6 +31,8 @@
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] }
   ];
 
+  var DEFAULT_TOP = { name: "Spillari 2", rating: "(2500)", flag: "🇮🇸" };
+
   // ---- state ----
   var board;            // board[row][col], row 0 = rank 8. value: "wp","bk",... or null
   var flipped = false;
@@ -45,6 +46,7 @@
   var gameOver = false;
   var pendingPromo = null; // {from, to}
   var legalCache = null;   // legal moves for selected: [[r,c],...]
+  var gameId = 0;          // bumped on new game / undo so stale bot timers do nothing
 
   // ---- elements ----
   var $squares = document.getElementById("squares");
@@ -100,6 +102,25 @@
     return out;
   }
 
+  // en passant: only valid right after an enemy pawn's double step
+  function canEP(r, c, rr, cc, color) {
+    if (!lastMove) return false;
+    var t = board[lastMove.to[0]][lastMove.to[1]];
+    if (!t || t[1] !== "p" || t[0] === color) return false;
+    if (lastMove.from[1] !== lastMove.to[1] || Math.abs(lastMove.from[0] - lastMove.to[0]) !== 2) return false;
+    return lastMove.to[0] === r && lastMove.to[1] === cc &&
+           (lastMove.from[0] + lastMove.to[0]) / 2 === rr;
+  }
+  // castling only from the king's home square, and only if that king never moved
+  function kingCanCastle(color, r, c) {
+    var home = color === "w" ? 7 : 0;
+    if (r !== home || c !== 4) return false;
+    return !moves.some(function (m) { return m.color === color && m.from[0] === home && m.from[1] === 4; });
+  }
+  function promoRow(color) { return color === "w" ? 0 : 7; }
+  // the honest bot (black, bot mode, cheating off) plays regular chess
+  function usesNormalRules(color) { return mode === "bot" && color === "b" && !botCheat; }
+
   // visual position of a board square (accounts for flip)
   function vis(r, c) { return flipped ? [7 - r, 7 - c] : [r, c]; }
   var unvis = vis;
@@ -141,10 +162,7 @@
           var rr = r + dr, cc = c + dc;
           if (!inB(rr, cc)) return;
           if (enemyAt(rr, cc, color)) add(rr, cc);
-          else if (!board[rr][cc]) {
-            var ep = board[r][cc];
-            if (ep && ep[1] === "p" && ep[0] !== color) add(rr, cc); // en passant
-          }
+          else if (!board[rr][cc] && canEP(r, c, rr, cc, color)) add(rr, cc); // en passant
         });
       });
     }
@@ -159,9 +177,10 @@
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) {
         for (var i = 1; i < 8; i++) add(r + d[0] * i, c + d[1] * i);
       });
-      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
-        if (dr || dc) add(r + dr, c + dc); // adjacent: capture-only checked later
-      }
+      // rule 3: up/down/left/right neighbours are capture-only
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        if (enemyAt(r + d[0], c + d[1], color)) add(r + d[0], c + d[1]);
+      });
     }
 
     if (type === "r") {
@@ -197,7 +216,7 @@
       // rule 1: castle with the piece on the corner (rook, knight, anything friendly)
       [[0, 2, 3], [7, 6, 5]].forEach(function (cs) {
         var corner = board[r][cs[0]];
-        if (corner && corner[0] === color && corner[1] !== "k" && !board[r][cs[2]] && !board[r][cs[1]]) {
+        if (kingCanCastle(color, r, c) && corner && corner[0] === color && corner[1] !== "k" && !board[r][cs[2]] && !board[r][cs[1]]) {
           out.push([r, cs[1]]);
         }
       });
@@ -208,7 +227,6 @@
   // is (r,c) attacked by color?
   function attacked(r, c, by) {
     // pawns capture diagonally both ways (rule 2)
-    [1, -1].forEach(function () {});
     for (var dr = -1; dr <= 1; dr += 2) {
       for (var dc = -1; dc <= 1; dc += 2) {
         var pp = board[r + dr] && board[r + dr][c + dc];
@@ -217,7 +235,7 @@
     }
     // knight: normal L-shaped moves (rule 6)
     var kd = [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]];
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 8; i++) {
       if (board[r + kd[i][0]] && board[r + kd[i][0]][c + kd[i][1]] === by + "n") return true;
     }
     // king adjacency
@@ -232,6 +250,11 @@
         if (!inB(rr, cc)) break;
         if (board[rr][cc] === by + "b") return true;
       }
+    }
+    // rule 3: a bishop right next to you (up/down/left/right) can take you
+    var od = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (i = 0; i < 4; i++) {
+      if (board[r + od[i][0]] && board[r + od[i][0]][c + od[i][1]] === by + "b") return true;
     }
     // rook lines (blocked)
     var rd = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -260,11 +283,7 @@
   // does applying from->to leave `color` in check? castling is exempt (rule 1)
   function leavesCheck(from, to, color) {
     var p = board[from[0]][from[1]];
-    var cornerCol = to[1] < from[1] ? 0 : 7;
-    var corner = board[from[0]][cornerCol];
-    var isCastle = p[1] === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2 &&
-      corner && corner[0] === color;
-    if (isCastle) return false; // rule 1: castling in check is fine
+    // rule 1: castling out of / through check is fine, only the landing square counts
     var saved = board[to[0]][to[1]];
     board[to[0]][to[1]] = p;
     board[from[0]][from[1]] = null;
@@ -286,10 +305,7 @@
         return false;
       }
       // pawn diagonal to empty square must be a real en passant (already filtered in pieceDests)
-      if (p[1] === "p" && !t && d[1] !== c) {
-        var ep = board[r][d[1]];
-        if (!(ep && ep[1] === "p" && ep[0] !== color)) return false;
-      }
+      if (p[1] === "p" && !t && d[1] !== c && !canEP(r, c, d[0], d[1], color)) return false;
       return !leavesCheck([r, c], d, color);
     });
   }
@@ -363,12 +379,9 @@
       [-1, 1].forEach(function (dc) {
         if (inB(r + dr, c + dc) && enemyAt(r + dr, c + dc, color)) add(r + dr, c + dc);
       });
-      if (r === (color === "w" ? 3 : 4)) { // en passant (that's regular chess too)
-        [-1, 1].forEach(function (dc) {
-          var ep = board[r][c + dc];
-          if (ep && ep[1] === "p" && ep[0] !== color && !board[r + dr][c + dc]) add(r + dr, c + dc);
-        });
-      }
+      [-1, 1].forEach(function (dc) { // en passant, only right after the double step
+        if (inB(r + dr, c + dc) && !board[r + dr][c + dc] && canEP(r, c, r + dr, c + dc, color)) add(r + dr, c + dc);
+      });
     }
     if (type === "n") {
       [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]].forEach(function (d) { add(r + d[0], c + d[1]); });
@@ -383,9 +396,10 @@
       // real castling: rook only, clear path, never in/through check
       [[0, 2, 3], [7, 6, 5]].forEach(function (cs) {
         var foe = color === "w" ? "b" : "w";
-        if (board[r][cs[0]] === color + "r" && !board[r][cs[2]] && !board[r][cs[1]] &&
-            !normalAttacked(r, c, foe) && !normalAttacked(r, cs[0], foe) &&
-            !normalAttacked(r, cs[2], foe)) {
+        var rookMoved = moves.some(function (m) { return m.from[0] === r && m.from[1] === cs[0]; });
+        if (kingCanCastle(color, r, c) && !rookMoved && board[r][cs[0]] === color + "r" &&
+            !board[r][cs[2]] && !board[r][cs[1]] && (cs[0] !== 0 || !board[r][1]) &&
+            !normalAttacked(r, c, foe) && !normalAttacked(r, cs[2], foe)) {
           add(r, cs[1]);
         }
       });
@@ -403,6 +417,19 @@
     }
     return false;
   }
+  function sideInCheck(color) {
+    var foe = color === "w" ? "b" : "w";
+    return allKings(color).some(function (k) {
+      return usesNormalRules(color) ? normalAttacked(k[0], k[1], foe) : attacked(k[0], k[1], foe);
+    });
+  }
+  function sideHasMove(color) {
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      if (board[r][c] && board[r][c][0] === color &&
+          (usesNormalRules(color) ? normalDests(r, c) : legalDests(r, c)).length) return true;
+    }
+    return false;
+  }
   function inCheck(color) {
     return allKings(color).some(function (k) { return attacked(k[0], k[1], color === "w" ? "b" : "w"); });
   }
@@ -417,9 +444,13 @@
     // hard gate: the engine owns black in bot mode, humans may never move it
     if (mode === "bot" && color0 === "b" && !isBot) return false;
 
-    var dests = legalDests(from[0], from[1]);
-    var ok = dests.some(function (d) { return d[0] === to[0] && d[1] === to[1]; });
-    if (!ok) return false;
+    // the bot's moves come from its own generator (regular or larp), so only humans are validated here
+    if (!isBot) {
+      if (color0 !== sideToMove()) return false;
+      var dests = legalDests(from[0], from[1]);
+      var ok = dests.some(function (d) { return d[0] === to[0] && d[1] === to[1]; });
+      if (!ok) return false;
+    }
 
     var color = piece[0], type = piece[1];
     var target = board[to[0]][to[1]];
@@ -427,7 +458,7 @@
     var isCastle = type === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2;
 
     // promotion: ask (rule 4, includes king)
-    if (type === "p" && (to[0] === 0 || to[0] === 7) && !promoChoice) {
+    if (type === "p" && to[0] === promoRow(color) && !promoChoice) {
       pendingPromo = { from: from, to: to };
       document.getElementById("promo-overlay").classList.remove("hidden");
       return true;
@@ -436,12 +467,9 @@
     history.push(snapshot());
 
     // en passant
-    if (type === "p" && !target && from[1] !== to[1]) {
-      var ep = board[from[0]][to[1]];
-      if (ep && ep[1] === "p" && ep[0] !== color) {
-        board[from[0]][to[1]] = null;
-        capture = true;
-      }
+    if (type === "p" && !target && from[1] !== to[1] && canEP(from[0], from[1], to[0], to[1], color)) {
+      board[from[0]][to[1]] = null;
+      capture = true;
     }
 
     board[to[0]][to[1]] = piece;
@@ -460,7 +488,7 @@
             (capture ? "x" : "") + sqName(to[0], to[1]);
     }
 
-    if (type === "p" && (to[0] === 0 || to[0] === 7)) {
+    if (type === "p" && to[0] === promoRow(color)) {
       board[to[0]][to[1]] = color + promoChoice;
       san += "=" + promoChoice.toUpperCase();
     }
@@ -487,8 +515,8 @@
       render();
       return true;
     }
-    var oppInCheck = inCheck(opp);
-    if (!hasAnyMove(opp)) {
+    var oppInCheck = sideInCheck(opp);
+    if (!sideHasMove(opp)) {
       gameOver = true;
       if (oppInCheck) {
         setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
@@ -500,7 +528,10 @@
     }
 
     render();
-    if (!gameOver && mode === "bot" && color === "w") setTimeout(botMove, 700);
+    if (!gameOver && mode === "bot" && color === "w") {
+      var gid = gameId;
+      setTimeout(function () { if (gid === gameId) botMove(); }, 700);
+    }
     return true;
   }
 
@@ -562,7 +593,8 @@
   }
 
   function botPromoFor(m) {
-    if (board[m.from[0]][m.from[1]][1] === "p" && (m.to[0] === 0 || m.to[0] === 7)) {
+    var bp = board[m.from[0]][m.from[1]];
+    if (bp[1] === "p" && m.to[0] === promoRow(bp[0])) {
       return botCheat
         ? ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)] // larp promo
         : ["q", "q", "q", "r", "n", "b"][Math.floor(Math.random() * 6)]; // regular promo
@@ -581,8 +613,9 @@
     }
     // cheat perk: sometimes a sneaky second move
     if (botCheat && !gameOver && Math.random() < 0.25) {
+      var gid2 = gameId;
       setTimeout(function () {
-        if (gameOver || mode !== "bot") return;
+        if (gameOver || mode !== "bot" || gid2 !== gameId) return;
         var more = botMoves();
         if (!more.length) return;
         var m2 = pickBotMove(more);
@@ -668,7 +701,8 @@
     var out = [];
     ["w", "b"].forEach(function (col) {
       allKings(col).forEach(function (k) {
-        if (attacked(k[0], k[1], col === "w" ? "b" : "w")) out.push(k);
+        var foe = col === "w" ? "b" : "w";
+        if (usesNormalRules(col) ? normalAttacked(k[0], k[1], foe) : attacked(k[0], k[1], foe)) out.push(k);
       });
     });
     return out;
@@ -715,11 +749,13 @@
   }
 
   // whose turn is it, and can a human act for that color right now?
-  function sideToMove() { return moves.length % 2 === 0 ? "w" : "b"; }
+  // by the colour of the last mover, so the cheating bot's double moves can't flip the turn
+  function sideToMove() { return moves.length && moves[moves.length - 1].color === "w" ? "b" : "w"; }
   function humanTurn(color) {
     if (gameOver || pendingPromo) return false;
-    if (mode === "bot") return sideToMove() === "w"; // human is white only
-    return !color || color === sideToMove(); // 1v1: both humans, but still in turn order
+    var c = color || sideToMove();
+    if (mode === "bot") return sideToMove() === "w" && c === "w"; // human is white only
+    return c === sideToMove(); // 1v1: both humans, in turn order
   }
 
   $board.addEventListener("pointerdown", function (e) {
@@ -785,6 +821,13 @@
     }
   });
 
+  $board.addEventListener("pointercancel", function () {
+    if (!drag) return;
+    drag.el.classList.remove("dragging");
+    drag = null;
+    render();
+  });
+
   // ---- promotion choice ----
   document.querySelectorAll("#promo-overlay button").forEach(function (b) {
     b.onclick = function () {
@@ -799,9 +842,10 @@
   document.getElementById("btn-undo").onclick = function () {
     if (pendingPromo) return;
     if (!history.length) return;
+    gameId++;
     restore(history.pop());
-    if (mode === "bot" && history.length && moves.length && moves[moves.length - 1].color === "b") {
-      restore(history.pop()); // undo bot reply too
+    while (mode === "bot" && history.length && sideToMove() === "b") {
+      restore(history.pop()); // undo the bot's reply too, back to your turn
     }
     gameOver = false;
     selected = null; legalCache = null;
@@ -813,7 +857,7 @@
   };
   document.getElementById("btn-flip").onclick = function () {
     flipped = !flipped;
-    if (mode !== "bot") swapPlayers();
+    document.querySelector(".board-col").classList.toggle("flipped", flipped);
     render();
   };
   document.getElementById("btn-hint").onclick = function () {
@@ -909,23 +953,16 @@
     img.onerror = function () { img.onerror = null; img.src = fallback; };
     img.src = src;
   }
+  function avatarFor(name, hue) {
+    return name === "Ingibergur" ? "ingibergur.png" : letterAvatar(name, hue);
+  }
   function refreshAvatars() {
     var tn = document.getElementById("top-name").textContent;
     var bn = document.getElementById("bottom-name").textContent;
-    setImg("top-avatar", mode === "bot" && bot ? bot.img : letterAvatar(tn, 20), letterAvatar(tn, 20));
-    setImg("bottom-avatar", letterAvatar(bn, 210), letterAvatar(bn, 210));
-    setImg("bot-avatar", mode === "bot" && bot ? bot.img : letterAvatar(tn, 20), letterAvatar(tn, 20));
-  }
-
-  function swapPlayers() {
-    var pairs = [["top-name", "bottom-name"], ["top-rating", "bottom-rating"]];
-    pairs.forEach(function (p) {
-      var a = document.getElementById(p[0]), b = document.getElementById(p[1]);
-      var t = a.textContent; a.textContent = b.textContent; b.textContent = t;
-      store(a.id === "top-name" ? "topName" : "topRating", a.textContent);
-      store(b.id === "bottom-name" ? "bottomName" : "bottomRating", b.textContent);
-    });
-    refreshAvatars();
+    var topSrc = mode === "bot" && bot ? bot.img : avatarFor(tn, 20);
+    setImg("top-avatar", topSrc, letterAvatar(tn, 20));
+    setImg("bottom-avatar", avatarFor(bn, 210), letterAvatar(bn, 210));
+    setImg("bot-avatar", topSrc, letterAvatar(tn, 20));
   }
 
   // ---- game setup ----
@@ -934,6 +971,9 @@
     gameOver = false;
     pendingPromo = null;
     document.getElementById("mode-overlay").classList.add("hidden");
+    gameId++;
+    flipped = false;
+    document.querySelector(".board-col").classList.remove("flipped");
     board = freshBoard();
     moves = []; history = []; lastMove = null; selected = null; legalCache = null;
 
@@ -959,9 +999,9 @@
       bot = null;
       document.getElementById("top-name").dataset.locked = "";
       document.getElementById("top-rating").dataset.locked = "";
-      document.getElementById("top-flag").textContent = "🇧🇬";
-      if (load("topName", null) !== null) document.getElementById("top-name").textContent = load("topName", "Martin");
-      if (load("topRating", null) !== null) document.getElementById("top-rating").textContent = load("topRating", "(250)");
+      document.getElementById("top-flag").textContent = DEFAULT_TOP.flag;
+      document.getElementById("top-name").textContent = load("topName", DEFAULT_TOP.name);
+      document.getElementById("top-rating").textContent = load("topRating", DEFAULT_TOP.rating);
       document.getElementById("panel-mode").textContent = "1v1 Local";
       setBubble("Pass the device. White moves first. House rules apply 😏");
       refreshAvatars();
