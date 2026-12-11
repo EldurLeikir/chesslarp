@@ -510,8 +510,8 @@
       // a cheating bot (or a promoted pawn) made the king disappear
       gameOver = true;
       setBubble(opp === "w"
-        ? "The bot stole your king off the board. Cheater wins 😈"
-        : "You stole the bot's king. Legend.");
+        ? "FUCK!!!"
+        : "FUCK!!!");
       render();
       return true;
     }
