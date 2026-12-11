@@ -36,7 +36,13 @@ html, body {
   padding: 10px;
 }
 
-.board-col { width: var(--board); flex: none; }
+.board-col { width: var(--board); flex: none; display: flex; flex-direction: column; }
+.board-col #player-top { order: 1; }
+.board-col .board-wrap { order: 2; }
+.board-col #player-bottom { order: 3; }
+.board-col.flipped #player-top { order: 3; }
+.board-col.flipped #player-bottom { order: 1; }
+.board-wrap { flex: none; }
 
 .player {
   display: flex;
@@ -83,6 +89,7 @@ html, body {
   inset: 0;
 }
 .squares { z-index: 1; }
+#hints  { z-index: 4; pointer-events: none; } /* dots/rings above pieces */
 .coords  { z-index: 2; pointer-events: none; }
 .pieces  { z-index: 3; }
 
