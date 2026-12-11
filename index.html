@@ -7,6 +7,16 @@
   <link rel="icon" href="pawn_larp.png">
   <link rel="stylesheet" href="style.css">
 </head>
+  <style>
+      .logo-link {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .logo-link:hover {
+      transform: scale(1.05);
+    }
+  </style>
 <body>
   <div class="layout">
 
@@ -38,8 +48,12 @@
 
     <!-- RIGHT: panel -->
     <div class="side-col">
-      <img class="logo" src="logo.png" alt="ChessLarp">
-      <div class="panel">
+      <!-- Top Navigation / Logo -->
+      <header class="about-header">
+        <a class="logo-link" href="index.html" title="Return to ChessLarp Board">
+          <img class="logo" src="logo.png" alt="ChessLarp">
+        </a>
+      </header>
         <div class="panel-header" id="panel-title">
           <span class="panel-icon">🤖</span> <span id="panel-mode">Play Bots</span>
         </div>
