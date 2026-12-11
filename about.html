@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessLarp — About</title>
+  <link rel="icon" href="pawn_larp.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Page Layout & Reset Overrides */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    .about-wrapper {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    /* Header & Logo */
+    .about-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .logo-link {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .logo-link:hover {
+      transform: scale(1.05);
+    }
+
+    .back-btn {
+      display: inline-block;
+      padding: 10px 18px;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #3d3d3d;
+      transform: translateY(-2px);
+    }
+
+    /* Main Text Sections */
+    .about-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 28px;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.15s forwards;
+    }
+
+    .about-text {
+      line-height: 1.7;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+
+    .about-text:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s forwards;
+    }
+
+    .feature-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .feature-box h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .feature-box p {
+      margin: 0;
+      line-height: 1.55;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    /* Media & Interactive Cards */
+    .media-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.45s forwards;
+    }
+
+    .image-link {
+      text-decoration: none;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .image-container {
+      position: relative;
+      display: inline-block;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    }
+
+    .image-container:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .image-container img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      transition: filter 0.3s ease;
+    }
+
+    .image-container:hover img {
+      filter: brightness(1.08);
+    }
+
+    .overlay-text {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      color: white;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <div class="about-wrapper">
+
+      <!-- Top Navigation / Logo -->
+      <header class="about-header">
+        <a class="logo-link" href="index.html" title="Return to ChessLarp Board">
+          <img class="logo" src="logo.png" alt="ChessLarp">
+        </a>
+        <a class="back-btn" href="index.html">&larr; Back to the Board</a>
+      </header>
+
+      <!-- Main About Description -->
+      <section class="about-card">
+        <h1>About ChessLarp</h1>
+        <p class="about-text">
+          ChessLarp is a pure frontend web sandbox built for pretending, staging, or roleplaying a chess match or online game without strict engine rules, anti-cheat timers, or a real server getting in the way. Whether you are recreating a famous historical blunder, setting up a meme position for a video, or staging an intense imaginary rivalry against a fictional grandmaster, every piece of the interface is yours to direct.
+        </p>
+        <p class="about-text">
+          On the left side of the screen sits an interactive chessboard complete with rank and file coordinates, highlighted squares, move hints, and draggable pieces flanked by two fully editable player bars. You can customize player names, Elo ratings, profile avatars, and country flags on the fly to make any matchup look authentic.
+        </p>
+        <p class="about-text">
+          On the right side is your control panel featuring a customizable bot avatar, an editable speech bubble for mid-game trash talk or commentary, an editable opening name display, and a live move list. Below the notation sit quick-action controls to resign or reset the game, undo moves, trigger hints, flip the board perspective, toggle sound effects, and switch between game modes.
+        </p>
+        <p class="about-text">
+          ChessLarp also includes pop-up setup screens to switch between local 1v1, bot battles, or simulated online matchmaking—plus a chaotic pawn promotion menu that lets you promote a pawn into a queen, rook, bishop, knight, or even a second king.
+        </p>
+      </section>
+
+      <!-- Feature Highlights -->
+      <section class="features-grid">
+        <div class="feature-box">
+          <h3>Total Visual Control</h3>
+          <p>Click and edit usernames, ratings, flags, opening titles, and bot dialogue directly in the UI to stage any screenshot or skit.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Rule-Breaking Sandbox</h3>
+          <p>Play out absurd scenarios without server restrictions, including multi-king boards via the custom pawn promotion menu.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Zero Backend Lag</h3>
+          <p>Everything runs locally in your browser with instant board flips, move undos, sound toggles, and mode switching.</p>
+        </div>
+      </section>
+
+      <!-- Creator & Bug Report Links -->
+      <section class="media-section">
+        <a class="image-link" href="https://www.youtube.com/@EldurLeikir" target="_blank" rel="noopener noreferrer">
+          <div class="image-container">
+            <img src="https://yt3.googleusercontent.com/q_uMfJ51nqS5DMVsCAmCyRNj233P4LoL4kIl3sjl6p50l0NTv--swCU1wYuLeOWIJdFyahFCLg=s160-c-k-c0x00ffffff-no-rj" alt="Eldur Leikir YouTube Channel" width="200">
+            <div class="overlay-text">Eldur Leikir</div>
+          </div>
+        </a>
+
+        <a class="image-link" href="https://docs.google.com/forms/d/e/1FAIpQLSdbJYVGVGmiEvymsG2wU0EqTbf3aC5LWXDEHIMwCyIS46X6RQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">
+          <div class="image-container">
+            <img src="https://fluxerusercontent.com/attachments/1551252418631565312/1580976832600088579/image.png?ex=6b1d6eea&is=6b1c1d6a&hm=38ee1d5c4eb410cab5d97ded0d3fa6c96a51b7a159384eb94d2d976cf4d09832" alt="ChessLarp Bugs and Features Form" width="660">
+            <div class="overlay-text">ChessLarp Bugs and Features FORM</div>
+          </div>
+        </a>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
