@@ -521,10 +521,10 @@
       if (oppInCheck) {
         setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
       } else {
-        setBubble("Stalemate. Nobody wins, everybody larps.");
+        setBubble("Stalemate... AH Almost almost");
       }
     } else if (oppInCheck) {
-      setBubble("CHECK! Your king is under attack 🩸");
+      setBubble("CHECK!");
     }
 
     render();
