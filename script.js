@@ -14,11 +14,11 @@
     "RNBQKBNR"
   ];
   var HINTS = [
-    "Best move: whatever you want 😎",
-    "Play the knight. Always the knight.",
+    "Idk",
+    "Always promot to a King.",
     "Have you considered sacrificing the queen?",
-    "Engine says: trust your gut.",
-    "Hint: it's forced mate in 47 (trust me)."
+    "SACRIFICE THE ROOK.",
+    "Mate in two moves"
   ];
 
   // ---- the pros ----
