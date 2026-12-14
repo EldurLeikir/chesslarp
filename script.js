@@ -30,23 +30,414 @@
     { name: "GothamChess", key: "gotham", elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] },
         // ---- Season 1: No Limit to Larp ----
-    { name: "Larp", key: "larp", elo: 200, img: "bot_larp.png", flag: "🇮🇸",
+    { name: "Larp", key: "larp", elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
       taunts: ["Wait, knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Edge pawns are OP, trust me."] },
-    { name: "Martin", key: "martin", elo: 250, img: "bot_martin.png", flag: "🇮🇸",
+    { name: "Martin", key: "martin", elo: 250, level: { depth: 1, noise: 180, random: 0.35 }, img: "bot_martin.png", flag: "🇮🇸",
       taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."] },
-    { name: "Addih", key: "addih", elo: 1150, img: "bot_addih.png", flag: "🇮🇸",
+    { name: "Addih", key: "addih", elo: 1150, level: { depth: 2, noise: 60, random: 0.08 }, img: "bot_addih.png", flag: "🇮🇸",
       taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"] },
-    { name: "Evil GothamChess", key: "evilgotham", elo: 1650, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
+    { name: "Evil GothamChess", key: "evilgotham", elo: 1650, level: { depth: 6, noise: 12, time: 1500 }, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
       taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "Chat, clip that. Wait, what did I just do?", "The rook sac is ALWAYS correct."] },
-    { name: "Gabbi", key: "gabbi", elo: 1900, img: "bot_gabbi.png", flag: "🇮🇸",
+    { name: "Gabbi", key: "gabbi", elo: 1900, level: { depth: 8, noise: 0, time: 1800 }, img: "bot_gabbi.png", flag: "🇮🇸",
       taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."] },
-    { name: "Mittens", key: "mittens", elo: 1, img: "bot_mittens.png", flag: "🐈",
+    { name: "Mittens", key: "mittens", elo: 1, level: { depth: 40, noise: 0, time: 3000 }, img: "bot_mittens.png", flag: "🐈",
       taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... your king is trapped."] },
-    { name: "Evil Mittens", key: "evilmittens", elo: 3200, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
+    { name: "Evil Mittens", key: "evilmittens", elo: 3200, level: { depth: 40, noise: 0, time: 6000 }, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
       taunts: ["Your king belongs to the void now. Meow. :3", "I was never a cat. I am the abyss.", "Mated in 4. Purr.", "Bow before the final boss."] }
   ];
 
   var DEFAULT_TOP = { name: "Spillari 2", rating: "(2500)", flag: "🇮🇸" };
+
+  // ================= SEASON 1 ENGINE =================
+  // Self-contained (it gets copied into a Web Worker), so it must not use anything outside itself.
+  function larpEngine() {
+    // squares 0..63 (row*8+col, row 0 = rank 8). pieces: 1..6 = white P N B R Q K, +8 = black
+    var P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6;
+    var VAL = [0, 100, 310, 330, 500, 900, 0];
+    var LARPVAL = [0, 100, 300, 450, 500, 1100, 0]; // jumping bishops are scary
+    var MATE = 100000, INF = 1000000;
+    var bd = new Int8Array(64), kings = [0, 0], larp = [true, false];
+    var rights = 0, ep = -1, hA = 0, hB = 0, nodes = 0, deadline = 0, stop = false;
+    var tt = new Map(), killers = [], hist = new Int32Array(64 * 64), seen = {};
+
+    var KN = [], KG = [], RAYS = [];
+    var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    var JUMPS = [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]];
+    function on(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+    for (var s = 0; s < 64; s++) {
+      var sr = s >> 3, sc = s & 7;
+      KN.push(JUMPS.filter(function (d) { return on(sr + d[0], sc + d[1]); }).map(function (d) { return s + d[0] * 8 + d[1]; }));
+      KG.push(DIRS.filter(function (d) { return on(sr + d[0], sc + d[1]); }).map(function (d) { return s + d[0] * 8 + d[1]; }));
+      RAYS.push(DIRS.map(function (d) {
+        var out = [];
+        for (var i = 1; on(sr + d[0] * i, sc + d[1] * i); i++) out.push(s + (d[0] * i) * 8 + d[1] * i);
+        return out;
+      }));
+    }
+    var Z1 = [], Z2 = [];
+    for (var z = 0; z < 16 * 64 + 100; z++) { Z1.push(Math.random() * 4294967296 | 0); Z2.push(Math.random() * 4294967296 | 0); }
+
+    function set(sq, p) {
+      var old = bd[sq];
+      if (old) {
+        hA ^= Z1[old * 64 + sq]; hB ^= Z2[old * 64 + sq];
+        if ((old & 7) === K) kings[old >> 3]--;
+      }
+      bd[sq] = p;
+      if (p) {
+        hA ^= Z1[p * 64 + sq]; hB ^= Z2[p * 64 + sq];
+        if ((p & 7) === K) kings[p >> 3]++;
+      }
+    }
+
+    function attacked(s, by) {
+      var base = by << 3, i, j, ray, p, list = KN[s];
+      for (i = 0; i < list.length; i++) if (bd[list[i]] === base + N) return true;
+      list = KG[s];
+      for (i = 0; i < list.length; i++) if (bd[list[i]] === base + K) return true;
+      var r = s >> 3, c = s & 7, isLarp = larp[by];
+      // pawns: larp pawns hit both ways, regular ones only forward
+      if (r < 7 && (isLarp || by === 0)) {
+        if (c > 0 && bd[s + 7] === base + P) return true;
+        if (c < 7 && bd[s + 9] === base + P) return true;
+      }
+      if (r > 0 && (isLarp || by === 1)) {
+        if (c > 0 && bd[s - 9] === base + P) return true;
+        if (c < 7 && bd[s - 7] === base + P) return true;
+      }
+      for (i = 0; i < 8; i++) {
+        ray = RAYS[s][i];
+        var diag = i >= 4;
+        for (j = 0; j < ray.length; j++) {
+          p = bd[ray[j]];
+          if (!p) continue;
+          if ((p >> 3) === by) {
+            var t = p & 7;
+            if (diag ? (t === B || t === Q) : (t === R || t === Q)) return true;
+            if (!diag && j === 0 && isLarp && t === B) return true; // adjacent bishop
+          }
+          if (!(diag && isLarp)) break; // larp diagonals jump over everything
+        }
+      }
+      return false;
+    }
+    function inCheck(side) {
+      if (!kings[side]) return true;
+      var k = (side << 3) + K, left = kings[side];
+      for (var s = 0; left && s < 64; s++) {
+        if (bd[s] !== k) continue;
+        left--;
+        if (attacked(s, side ^ 1)) return true;
+      }
+      return false;
+    }
+
+    // move = from | to<<6 | promo<<12 | flag<<15   (flag 1 = en passant, 2 = castle, 3 = double push)
+    function generate(side, capturesOnly) {
+      var out = [], isLarp = larp[side], s, i, j, t, ray;
+      function add(f, to, promo, flag) { out.push(f | (to << 6) | (promo << 12) | (flag << 15)); }
+      function step(f, to) { // non-pawn: empty or enemy
+        var q = bd[to];
+        if (q ? (q >> 3) !== side : !capturesOnly) add(f, to, 0, 0);
+      }
+      function pawn(f, to, flag) {
+        if ((to >> 3) === (side ? 7 : 0)) {
+          add(f, to, Q, flag); add(f, to, N, flag);
+          if (!capturesOnly) { add(f, to, R, flag); add(f, to, B, flag); if (isLarp) add(f, to, K, flag); }
+        } else add(f, to, 0, flag);
+      }
+      for (s = 0; s < 64; s++) {
+        var p = bd[s];
+        if (!p || (p >> 3) !== side) continue;
+        t = p & 7;
+        var r = s >> 3, c = s & 7;
+        if (t === P) {
+          var fwd = side ? 1 : -1;
+          for (var d = 0; d < (isLarp ? 2 : 1); d++) {
+            var dr = d ? -fwd : fwd, nr = r + dr;
+            if (nr < 0 || nr > 7) continue;
+            var one = nr * 8 + c;
+            if (!bd[one] && (!capturesOnly || nr === (side ? 7 : 0))) {
+              pawn(s, one, 0);
+              var two = one + dr * 8;
+              if (nr + dr >= 0 && nr + dr <= 7 && !bd[two] && (isLarp || r === (side ? 1 : 6))) add(s, two, 0, 3);
+            }
+            for (var dc = -1; dc <= 1; dc += 2) {
+              if (c + dc < 0 || c + dc > 7) continue;
+              var to = one + dc;
+              if (bd[to]) { if ((bd[to] >> 3) !== side) pawn(s, to, 0); }
+              else if (to === ep && bd[r * 8 + c + dc] === ((side ^ 1) << 3) + P) add(s, to, 0, 1);
+            }
+          }
+        } else if (t === N) {
+          for (i = 0; i < KN[s].length; i++) step(s, KN[s][i]);
+        } else if (t === K) {
+          for (i = 0; i < KG[s].length; i++) step(s, KG[s][i]);
+          var home = side ? 4 : 60;
+          if (s === home && !capturesOnly) {
+            for (var w = 0; w < 2; w++) { // 0 = queenside, 1 = kingside
+              var corner = home + (w ? 3 : -4), mid = home + (w ? 1 : -1), dest = home + (w ? 2 : -2);
+              var cp = bd[corner];
+              if (!(rights & (1 << (side * 3))) || !cp || (cp >> 3) !== side || (cp & 7) === K || bd[mid] || bd[dest]) continue;
+              if (!isLarp) {
+                if ((cp & 7) !== R || !(rights & (1 << (side * 3 + 1 + w))) || (!w && bd[home - 3])) continue;
+                if (attacked(s, side ^ 1) || attacked(mid, side ^ 1)) continue;
+              }
+              add(s, dest, 0, 2);
+            }
+          }
+        } else {
+          var from = t === B ? 4 : 0, end = t === R ? 4 : 8;
+          for (i = from; i < end; i++) {
+            ray = RAYS[s][i];
+            var jumps = isLarp && i >= 4;
+            for (j = 0; j < ray.length; j++) {
+              step(s, ray[j]);
+              if (bd[ray[j]] && !jumps) break;
+            }
+          }
+          if (t === B && isLarp) {
+            for (i = 0; i < 4; i++) {
+              ray = RAYS[s][i];
+              if (ray.length && bd[ray[0]] && (bd[ray[0]] >> 3) !== side) add(s, ray[0], 0, 0);
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    // returns an undo record
+    function make(m) {
+      var from = m & 63, to = (m >> 6) & 63, promo = (m >> 12) & 7, flag = m >> 15;
+      var p = bd[from], side = p >> 3;
+      var u = { sq: [from, to], was: [p, bd[to]], rights: rights, ep: ep, hA: hA, hB: hB };
+      function touch(sq, v) { u.sq.push(sq); u.was.push(bd[sq]); set(sq, v); }
+      set(from, 0);
+      set(to, promo ? (side << 3) + promo : p);
+      if (flag === 1) touch((from & 56) + (to & 7), 0);
+      if (flag === 2) {
+        var corner = (from & 56) + (to > from ? 7 : 0);
+        var moved = bd[corner];
+        touch(corner, 0);
+        touch((from + to) >> 1, moved);
+      }
+      // castling rights: per side, bit 0 = king unmoved, 1 = a-corner, 2 = h-corner
+      if (from === 60) rights &= ~1; if (from === 4) rights &= ~8;
+      if (from === 56) rights &= ~2; if (from === 63) rights &= ~4;
+      if (from === 0) rights &= ~16; if (from === 7) rights &= ~32;
+      ep = flag === 3 ? (from + to) >> 1 : -1;
+      return u;
+    }
+    function unmake(u) {
+      for (var i = u.sq.length - 1; i >= 0; i--) set(u.sq[i], u.was[i]);
+      rights = u.rights; ep = u.ep; hA = u.hA; hB = u.hB;
+    }
+    // a side that follows check rules may not leave a king hanging; a cheating bot doesn't care
+    var ignoreCheck = [false, false];
+    function play(m, side) {
+      var u = make(m);
+      if (!ignoreCheck[side] && inCheck(side)) { unmake(u); return null; }
+      return u;
+    }
+
+    function evaluate(side) {
+      var score = 0, heavy = 0, s, p;
+      for (s = 0; s < 64; s++) { p = bd[s] & 7; if (p > P && p < K) heavy += VAL[p]; }
+      var endgame = heavy < 2600;
+      var bishops = [0, 0];
+      for (s = 0; s < 64; s++) {
+        p = bd[s];
+        if (!p) continue;
+        var side2 = p >> 3, t = p & 7, r = s >> 3, c = s & 7;
+        var adv = side2 ? r : 7 - r; // 0 = own back rank
+        var centre = 6 - (Math.abs(2 * r - 7) + Math.abs(2 * c - 7)) / 2; // 6 middle, -1 corner
+        var v = (larp[side2] ? LARPVAL : VAL)[t];
+        if (t === P) {
+          v += adv * (endgame ? 12 : 4) + (c > 1 && c < 6 ? adv * 4 : 0);
+          if (adv === 6) v += 60;
+        } else if (t === N) v += centre * 9;
+        else if (t === B) { v += centre * 4 - (adv === 0 ? 12 : 0); bishops[side2]++; }
+        else if (t === R) v += adv === 6 ? 25 : (c === 3 || c === 4 ? 8 : 0);
+        else if (t === Q) v += centre * 2;
+        else if (t === K) {
+          if (endgame) v += centre * 12;
+          else {
+            v += -adv * 22 + (c <= 2 || c >= 6 ? 30 : 0);
+            var front = s + (side2 ? 8 : -8);
+            if (adv < 2) for (var k = -1; k <= 1; k++) if (c + k >= 0 && c + k < 8 && bd[front + k] === (side2 << 3) + P) v += 12;
+          }
+        }
+        score += side2 === side ? v : -v;
+      }
+      if (bishops[side] > 1) score += 30;
+      if (bishops[side ^ 1] > 1) score -= 30;
+      return score + 10;
+    }
+
+    function order(moves, first, ply) {
+      var scores = moves.map(function (m) {
+        if (m === first) return 1e9;
+        var victim = bd[(m >> 6) & 63] & 7, promo = (m >> 12) & 7;
+        if (victim || promo) return 1e8 + (victim === K ? 1e6 : VAL[victim] * 10) + VAL[promo] - VAL[bd[m & 63] & 7] / 10;
+        if (killers[ply] && (killers[ply][0] === m || killers[ply][1] === m)) return 1e7;
+        return hist[m & 4095];
+      });
+      var idx = moves.map(function (_, i) { return i; }).sort(function (a, b) { return scores[b] - scores[a]; });
+      return idx.map(function (i) { return moves[i]; });
+    }
+
+    function tick() {
+      if ((++nodes & 1023) === 0 && deadline && Date.now() > deadline) stop = true;
+    }
+
+    function quiesce(side, alpha, beta, ply) {
+      tick();
+      if (stop) return 0;
+      if (!kings[side]) return -MATE + ply;
+      var stand = evaluate(side);
+      if (stand >= beta || ply > 40) return stand;
+      if (stand > alpha) alpha = stand;
+      var moves = order(generate(side, true), 0, ply);
+      for (var i = 0; i < moves.length; i++) {
+        var victim = bd[(moves[i] >> 6) & 63] & 7;
+        if (victim && victim !== K && !((moves[i] >> 12) & 7) && stand + LARPVAL[victim] + 200 < alpha) continue;
+        var u = play(moves[i], side);
+        if (!u) continue;
+        var score = -quiesce(side ^ 1, -beta, -alpha, ply + 1);
+        unmake(u);
+        if (score >= beta) return score;
+        if (score > alpha) alpha = score;
+      }
+      return alpha;
+    }
+
+    function search(side, depth, alpha, beta, ply) {
+      tick();
+      if (stop) return 0;
+      if (!kings[side]) return -MATE + ply;
+      var key = (hA >>> 0) * 2097152 + ((hB ^ Z1[1024 + side] ^ Z2[1032 + rights] ^ Z1[1100 + ep + 1]) >>> 11);
+      if (seen[key]) return 0; // going back to an old position = draw
+      var check = !ignoreCheck[side] && inCheck(side);
+      if (check && ply < 20) depth++;
+      if (depth <= 0) return quiesce(side, alpha, beta, ply);
+      var e = tt.get(key), best = 0;
+      if (e) {
+        best = e.move;
+        if (e.depth >= depth && Math.abs(e.score) < MATE - 1000) {
+          if (e.flag === 0) return e.score;
+          if (e.flag > 0 && e.score >= beta) return e.score;
+          if (e.flag < 0 && e.score <= alpha) return e.score;
+        }
+      }
+      var moves = order(generate(side, false), best, ply);
+      var bestScore = -INF, bestMove = 0, legal = 0, a0 = alpha;
+      seen[key] = true;
+      for (var i = 0; i < moves.length; i++) {
+        var m = moves[i];
+        var quiet = !bd[(m >> 6) & 63] && !((m >> 12) & 7);
+        var u = play(m, side);
+        if (!u) continue;
+        legal++;
+        var score;
+        if (legal === 1) score = -search(side ^ 1, depth - 1, -beta, -alpha, ply + 1);
+        else {
+          var cut = depth >= 3 && quiet && !check && legal > 4 ? (legal > 12 && depth >= 5 ? 2 : 1) : 0;
+          score = -search(side ^ 1, depth - 1 - cut, -alpha - 1, -alpha, ply + 1);
+          if (score > alpha && (cut || score < beta)) score = -search(side ^ 1, depth - 1, -beta, -alpha, ply + 1);
+        }
+        unmake(u);
+        if (stop) break;
+        if (score > bestScore) { bestScore = score; bestMove = m; }
+        if (score > alpha) alpha = score;
+        if (alpha >= beta) {
+          if (quiet) {
+            if (!killers[ply]) killers[ply] = [0, 0];
+            if (killers[ply][0] !== m) { killers[ply][1] = killers[ply][0]; killers[ply][0] = m; }
+            hist[m & 4095] += depth * depth;
+          }
+          break;
+        }
+      }
+      delete seen[key];
+      if (stop) return 0;
+      if (!legal) return check ? -MATE + ply : 0;
+      if (tt.size > 400000) tt.clear();
+      tt.set(key, { depth: depth, score: bestScore, move: bestMove, flag: bestScore >= beta ? 1 : bestScore <= a0 ? -1 : 0 });
+      return bestScore;
+    }
+
+    // pos: { board, lastMove, moves, cheat }   level: { depth, time, noise, random }
+    function think(pos, level) {
+      var codes = { p: P, n: N, b: B, r: R, q: Q, k: K };
+      var r, c, i;
+      bd.fill(0); kings = [0, 0]; hA = hB = 0; tt.clear(); killers = []; hist.fill(0); seen = {};
+      for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) {
+        var x = pos.board[r][c];
+        if (x) set(r * 8 + c, (x[0] === "b" ? 8 : 0) + codes[x[1]]);
+      }
+      larp = [true, !!pos.cheat];
+      ignoreCheck = [false, !!pos.cheat];
+      rights = 63;
+      pos.moves.forEach(function (m) {
+        var f = m.from[0] * 8 + m.from[1];
+        if (f === 60) rights &= ~1; if (f === 4) rights &= ~8;
+        if (f === 56) rights &= ~2; if (f === 63) rights &= ~4;
+        if (f === 0) rights &= ~16; if (f === 7) rights &= ~32;
+      });
+      ep = -1;
+      var lm = pos.lastMove;
+      if (lm && lm.from[1] === lm.to[1] && Math.abs(lm.from[0] - lm.to[0]) === 2 && (bd[lm.to[0] * 8 + lm.to[1]] & 7) === P) {
+        ep = ((lm.from[0] + lm.to[0]) / 2) * 8 + lm.to[1];
+      }
+
+      var side = 1; // the bot is always black
+      var root = generate(side, false).filter(function (m) {
+        var u = play(m, side);
+        if (u) unmake(u);
+        return !!u;
+      });
+      if (!root.length) return null;
+      function out(m) {
+        var f = m & 63, t = (m >> 6) & 63, promo = (m >> 12) & 7;
+        return { from: [f >> 3, f & 7], to: [t >> 3, t & 7], promo: promo ? " pnbrqk"[promo] : null };
+      }
+      // beginners sometimes just move something
+      if (Math.random() < (level.random || 0)) return out(root[Math.random() * root.length | 0]);
+
+      nodes = 0; stop = false;
+      deadline = level.time ? Date.now() + level.time : 0;
+      var list = order(root, 0, 0), best = list[0];
+      var noisy = level.noise > 0;
+      var noise = {};
+      list.forEach(function (m) { noise[m] = noisy ? (Math.random() - 0.5) * 2 * level.noise : 0; });
+      for (var depth = 1; depth <= level.depth && !stop; depth++) {
+        var alpha = -INF, iterBest = 0, scored = [];
+        for (i = 0; i < list.length; i++) {
+          var u = play(list[i], side);
+          var score;
+          if (noisy) { // every move needs an exact score so the noise is fair
+            score = -search(side ^ 1, depth - 1, -INF, INF, 1) + noise[list[i]];
+          } else if (i === 0) score = -search(side ^ 1, depth - 1, -INF, -alpha, 1);
+          else {
+            score = -search(side ^ 1, depth - 1, -alpha - 1, -alpha, 1);
+            if (score > alpha) score = -search(side ^ 1, depth - 1, -INF, -alpha, 1);
+          }
+          unmake(u);
+          if (stop) break;
+          scored.push(score);
+          if (score > alpha) { alpha = score; iterBest = list[i]; }
+        }
+        if (iterBest) {
+          best = iterBest;
+          list = [best].concat(list.filter(function (m) { return m !== best; }));
+        }
+        if (alpha > MATE - 100) break;
+      }
+      return out(best);
+    }
+    return { think: think, _generate: generate, _play: play, _unmake: unmake };
+  }
 
   // ---- state ----
   var board;            // board[row][col], row 0 = rank 8. value: "wp","bk",... or null
@@ -603,31 +994,76 @@
     return null;
   }
 
+  // Season 1 bots (the ones with a `level`) think in a Web Worker so the page doesn't freeze.
+  // Magnus, Hikaru and GothamChess still follow the difficulty setting.
+  var worker = null, localEngine = null;
+
+  function thinkHere(pos, level, done) {
+    // fallback without workers: cap the think time, since the page is frozen meanwhile
+    setTimeout(function () {
+      localEngine = localEngine || larpEngine();
+      var capped = { depth: level.depth, noise: level.noise, random: level.random, time: Math.min(level.time || 1500, 1500) };
+      done(localEngine.think(pos, capped));
+    }, 30);
+  }
+  function think(pos, level, done) {
+    stopThinking();
+    try {
+      var src = larpEngine.toString() +
+        "\nvar engine = larpEngine(); onmessage = function (e) { postMessage(engine.think(e.data.pos, e.data.level)); };";
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    } catch (e) { thinkHere(pos, level, done); return; }
+    worker.onmessage = function (e) { done(e.data); };
+    worker.onerror = function (e) { e.preventDefault(); stopThinking(); thinkHere(pos, level, done); };
+    worker.postMessage({ pos: pos, level: level });
+  }
+  function stopThinking() {
+    if (worker) { worker.terminate(); worker = null; }
+  }
+
+  // picks a move for black and hands it to done(); does nothing if the game changed meanwhile
+  function chooseBotMove(done) {
+    var gid = gameId;
+    if (!bot.level) {
+      var all = botMoves();
+      if (!all.length) return;
+      var m = pickBotMove(all);
+      done(m, botPromoFor(m));
+      return;
+    }
+    botBusy = true;
+    var pos = { board: board, moves: moves, lastMove: lastMove, cheat: botCheat };
+    think(pos, bot.level, function (m) {
+      if (gid !== gameId) return;
+      botBusy = false;
+      if (!m || gameOver || mode !== "bot") return;
+      done(m, m.promo);
+    });
+  }
+
   function botMove() {
     botBusy = false;
     if (gameOver || mode !== "bot") return;
-    var all = botMoves();
-    if (!all.length) return;
-    var m = pickBotMove(all);
-    makeMove(m.from, m.to, botPromoFor(m), true);
-    if (bot && !gameOver && !sideInCheck("w") && Math.random() < 0.25) {
-      setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
-    }
-    // cheat perk: sometimes a sneaky second move
-    if (botCheat && !gameOver && Math.random() < 0.25) {
-      var gid2 = gameId;
-      botBusy = true;
-      setTimeout(function () {
-        if (gid2 !== gameId) return;
-        botBusy = false;
-        if (gameOver || mode !== "bot") return;
-        var more = botMoves();
-        if (!more.length) return;
-        var m2 = pickBotMove(more);
-        makeMove(m2.from, m2.to, botPromoFor(m2), true);
-        if (!gameOver) setBubble("Did you see that? No? Exactly. 😈");
-      }, 600);
-    }
+    chooseBotMove(function (m, promo) {
+      makeMove(m.from, m.to, promo, true);
+      if (bot && !gameOver && !sideInCheck("w") && Math.random() < 0.25) {
+        setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+      }
+      // cheat perk: sometimes a sneaky second move
+      if (botCheat && !gameOver && Math.random() < 0.25) {
+        var gid2 = gameId;
+        botBusy = true;
+        setTimeout(function () {
+          if (gid2 !== gameId) return;
+          botBusy = false;
+          if (gameOver || mode !== "bot") return;
+          chooseBotMove(function (m2, promo2) {
+            makeMove(m2.from, m2.to, promo2, true);
+            if (!gameOver) setBubble("Did you see that? No? Exactly. 😈");
+          });
+        }, 600);
+      }
+    });
   }
 
   // ---- rendering ----
@@ -848,6 +1284,7 @@
     if (pendingPromo) return;
     if (!history.length) return;
     gameId++;
+    stopThinking();
     botBusy = false;
     function whiteMoves() { return moves.filter(function (m) { return m.color === "w"; }).length; }
     var before = whiteMoves();
@@ -904,7 +1341,8 @@
       difficulty = b.dataset.diff;
       store("botDifficulty", difficulty);
       refreshSettings();
-      if (mode === "bot") setBubble("Difficulty set to " + difficulty + ". Same elo, different brain 🧠");
+      if (mode === "bot") setBubble(bot.level ? bot.name + " plays at their own elo. Difficulty doesn't apply 🧠"
+        : "Difficulty set to " + difficulty + ". Same elo, different brain 🧠");
     };
   });
   document.getElementById("cheat-on").onclick = function () {
@@ -1028,6 +1466,7 @@
     document.getElementById("mode-overlay").classList.add("hidden");
     document.getElementById("bot-overlay").classList.add("hidden");
     gameId++;
+    stopThinking();
     flipped = false;
     document.querySelector(".board-col").classList.remove("flipped");
     board = freshBoard();
