@@ -22,7 +22,7 @@
   --coord-light: #edeed1;
   --coord-dark: #779952;
 
-  --board: min(calc(100vh - 110px), calc(100vw - 460px));
+  --board: max(320px, min(calc(100vh - 110px), calc(100vw - 460px)));
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -31,7 +31,7 @@
 
 html, body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   background: radial-gradient(circle at top center, #251f3d 0%, var(--bg) 70%);
   color: var(--text);
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
@@ -324,6 +324,7 @@ html, body {
 .moves {
   flex: 1;
   overflow-y: auto;
+  min-height: 0;
   padding: 6px 8px;
   font-size: 14px;
   scroll-behavior: smooth;
@@ -415,7 +416,9 @@ button:active {
   border-radius: 12px;
   padding: 28px 34px;
   text-align: center;
-  max-width: 460px;
+  max-width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 28px rgba(157, 78, 221, 0.18);
   animation: modalPop 0.32s var(--spring);
 }
@@ -425,8 +428,7 @@ button:active {
 .modal .choices button { height: 52px; min-width: 90px; font-size: 15px; color: #fff; }
 
 /* Optional Bot Roster Grid inside Modal */
-/* Optional Bot Roster Grid inside Modal */
-.modal.wide { max-width: 560px; }
+.modal.wide { max-width: min(560px, calc(100vw - 24px)); }
 .bot-roster {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -547,6 +549,10 @@ button:active {
   .layout { flex-direction: column; align-items: center; }
   .side-col { width: var(--board); }
   .panel { height: 420px; }
+}
+@media (max-width: 420px) {
+  .modal { padding: 20px 16px; }
+  .bot-roster { grid-template-columns: 1fr; }
 }
 
 /* ---------- settings menu ---------- */
