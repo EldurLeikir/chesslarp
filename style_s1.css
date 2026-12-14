@@ -1,0 +1,542 @@
+/* === style.css — Season 1: The Meme Awakening === */
+:root {
+  /* Core Season 1 Palette */
+  --bg: #181524;
+  --panel: #211d30;
+  --panel-2: #191626;
+  --text: #f7f5ff;
+  --muted: #a9a2c2;
+  --btn: #2f2945;
+  --btn-hover: #3d3559;
+
+  /* Season 1 Accents (Meme Neon + Boss Crimson) */
+  --s1-accent: #9d4edd;
+  --s1-accent-glow: rgba(157, 78, 221, 0.45);
+  --s1-cyan: #00f5d4;
+  --s1-boss: #ff2a5f;
+  --s1-boss-glow: rgba(255, 42, 95, 0.5);
+
+  /* Board Highlights & Coords */
+  --hl: rgba(157, 78, 221, 0.48);
+  --sel: rgba(0, 245, 212, 0.45);
+  --coord-light: #edeed1;
+  --coord-dark: #779952;
+
+  --board: min(calc(100vh - 110px), calc(100vw - 460px));
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(circle at top center, #251f3d 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.layout {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10px;
+}
+
+.board-col { width: var(--board); flex: none; display: flex; flex-direction: column; }
+.board-col #player-top { order: 1; }
+.board-col .board-wrap { order: 2; }
+.board-col #player-bottom { order: 3; }
+.board-col.flipped #player-top { order: 3; }
+.board-col.flipped #player-bottom { order: 1; }
+.board-wrap { flex: none; }
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  font-size: 14px;
+}
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 4px;
+  background: #352f4d;
+  border: 1px solid rgba(157, 78, 221, 0.35);
+  object-fit: cover;
+  transition: transform 0.25s var(--spring), box-shadow 0.25s ease;
+}
+.avatar:hover {
+  transform: scale(1.08) rotate(-2deg);
+  box-shadow: 0 4px 12px var(--s1-accent-glow);
+}
+.pname { font-weight: 600; cursor: pointer; transition: color 0.15s ease; }
+.pname:hover { text-decoration: underline; color: var(--s1-cyan); }
+.prating { color: var(--muted); margin-left: -4px; cursor: pointer; }
+.flag { font-size: 12px; }
+
+.board-wrap {
+  width: var(--board);
+  height: var(--board);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(157, 78, 221, 0.3);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(157, 78, 221, 0.12);
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-image: url("https://assets-themes.chess.com/image/9rdwe/200.png");
+  background-size: 100% 100%;
+  touch-action: none;
+}
+
+.squares, .coords, .pieces {
+  position: absolute;
+  inset: 0;
+}
+.squares { z-index: 1; }
+#hints  { z-index: 4; pointer-events: none; }
+.coords  { z-index: 2; pointer-events: none; }
+.pieces  { z-index: 3; }
+
+.sq {
+  position: absolute;
+  width: 12.5%; height: 12.5%;
+  transition: background-color 0.25s ease;
+}
+.sq.last {
+  background: var(--hl);
+  animation: highlightFade 0.35s var(--smooth);
+}
+.sq.selected {
+  background: var(--sel);
+  animation: selectPop 0.25s var(--spring);
+}
+.sq.check {
+  background: rgba(255, 42, 95, 0.72);
+  animation: checkPulse 1.4s ease-in-out infinite;
+}
+
+/* legal-move hints */
+.dot, .ring {
+  position: absolute;
+  width: 12.5%; height: 12.5%;
+  z-index: 2;
+  pointer-events: none;
+  animation: hintAppear 0.25s var(--spring) backwards;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  left: 37%; top: 37%;
+  width: 26%; height: 26%;
+  border-radius: 50%;
+  background: rgba(24, 21, 36, 0.42);
+  animation: dotBreathe 1.8s ease-in-out infinite;
+}
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: calc(var(--board) / 110) dashed rgba(24, 21, 36, 0.5);
+  animation: ringSpin 8s linear infinite;
+}
+
+.coord {
+  position: absolute;
+  font-size: calc(var(--board) / 50);
+  font-weight: 700;
+  line-height: 1;
+}
+.coord.rank { left: 0.5%; top: 0.5%; }
+.coord.file { right: 0.5%; bottom: 0.5%; }
+.coord.on-light { color: var(--coord-dark); }
+.coord.on-dark  { color: var(--coord-light); }
+
+/* Smooth gliding & springy pieces */
+.piece {
+  position: absolute;
+  width: 12.5%; height: 12.5%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  cursor: grab;
+  will-change: transform, left, top;
+  transition:
+    left 0.24s var(--smooth),
+    top 0.24s var(--smooth),
+    transform 0.22s var(--spring),
+    filter 0.2s ease;
+}
+.piece:hover {
+  transform: translateY(-3%) scale(1.06);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
+}
+.piece.dragging {
+  cursor: grabbing;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.12s var(--spring), filter 0.12s ease;
+  transform: scale(1.18) translateY(-6%);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5));
+}
+
+.side-col {
+  width: 392px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.logo {
+  height: 36px;
+  width: auto;
+  align-self: flex-start;
+  transition: transform 0.3s var(--spring), filter 0.3s ease;
+}
+.logo:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 8px var(--s1-accent-glow));
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 8px;
+  height: calc(var(--board) + 44px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(157, 78, 221, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.panel-header {
+  background: linear-gradient(90deg, var(--panel-2) 0%, #27203d 50%, var(--panel-2) 100%);
+  text-align: center;
+  padding: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(157, 78, 221, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Season 1 Pill Badge */
+.season-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--s1-accent), #6930c3);
+  color: #fff;
+  box-shadow: 0 0 10px var(--s1-accent-glow);
+}
+
+.bot-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  min-height: 130px;
+}
+.bot-avatar {
+  width: 64px; height: 64px;
+  border-radius: 6px;
+  background: #352f4d;
+  border: 2px solid var(--s1-accent);
+  box-shadow: 0 0 12px var(--s1-accent-glow);
+  flex: none;
+  object-fit: cover;
+  transition: transform 0.3s var(--spring), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.bot-avatar:hover {
+  transform: scale(1.08) rotate(3deg);
+}
+
+/* Boss Mode Override (e.g., Evil Mittens / Evil GothamChess) */
+.panel.boss-mode {
+  border-color: var(--s1-boss);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px var(--s1-boss-glow);
+}
+.panel.boss-mode .bot-avatar {
+  border-color: var(--s1-boss);
+  animation: bossPulse 2s ease-in-out infinite;
+}
+
+.bubble {
+  position: relative;
+  background: #f7f5ff;
+  color: #191626;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  transform-origin: left center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  animation: bubblePop 0.35s var(--spring);
+  transition: transform 0.2s var(--spring), box-shadow 0.2s ease;
+}
+.bubble:hover {
+  transform: scale(1.02) translateY(-1px);
+  box-shadow: 0 6px 16px var(--s1-accent-glow);
+}
+.bubble:active {
+  transform: scale(0.97);
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -8px; top: 22px;
+  border: 8px solid transparent;
+  border-right-color: #f7f5ff;
+  border-left: 0;
+}
+
+.opening {
+  background: var(--panel-2);
+  color: var(--s1-cyan);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(157, 78, 221, 0.15);
+  border-bottom: 1px solid rgba(157, 78, 221, 0.15);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.opening:hover {
+  background: #241f38;
+  color: #fff;
+}
+
+.moves {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px;
+  font-size: 14px;
+  scroll-behavior: smooth;
+}
+.move-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr;
+  align-items: center;
+  height: 26px;
+  animation: slideInMove 0.25s var(--smooth);
+}
+.move-num { color: var(--muted); padding-left: 8px; }
+.mv {
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+  min-width: 40px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s var(--spring);
+}
+.mv:hover {
+  background: rgba(157, 78, 221, 0.22);
+  transform: translateX(2px);
+}
+.mv.current {
+  background: var(--s1-accent);
+  color: #fff;
+  animation: currentMovePop 0.25s var(--spring);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 16px 6px;
+}
+.controls-small { display: flex; gap: 8px; padding: 4px 16px 14px; }
+
+button {
+  background: var(--btn);
+  color: var(--muted);
+  border: 1px solid rgba(157, 78, 221, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+  height: 46px;
+  box-shadow: 0 3px 0 rgba(13, 10, 22, 0.6);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.18s var(--spring),
+    box-shadow 0.15s ease;
+}
+button:hover {
+  background: var(--btn-hover);
+  border-color: var(--s1-accent);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(13, 10, 22, 0.6), 0 0 12px var(--s1-accent-glow);
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(13, 10, 22, 0.6);
+}
+.controls-small button { height: 32px; width: 40px; font-size: 15px; }
+
+/* ---------- overlays & Season 1 Bot Roster ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 10, 22, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+.overlay.hidden {
+  display: none;
+  opacity: 0;
+}
+.modal {
+  background: var(--panel);
+  border: 1px solid rgba(157, 78, 221, 0.35);
+  border-radius: 12px;
+  padding: 28px 34px;
+  text-align: center;
+  max-width: 460px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 28px rgba(157, 78, 221, 0.18);
+  animation: modalPop 0.32s var(--spring);
+}
+.modal h2 { margin: 0 0 6px; font-size: 24px; }
+.modal p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.modal .choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.modal .choices button { height: 52px; min-width: 90px; font-size: 15px; color: #fff; }
+
+/* Optional Bot Roster Grid inside Modal */
+.bot-roster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+.bot-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 1px solid rgba(157, 78, 221, 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.18s var(--spring), border-color 0.2s ease;
+}
+.bot-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--s1-cyan);
+}
+.bot-card.boss {
+  border-color: rgba(255, 42, 95, 0.5);
+}
+.bot-card.boss:hover {
+  border-color: var(--s1-boss);
+  box-shadow: 0 0 12px var(--s1-boss-glow);
+}
+
+/* ---------- keyframes ---------- */
+@keyframes highlightFade {
+  0% { background: rgba(157, 78, 221, 0.85); }
+  100% { background: var(--hl); }
+}
+
+@keyframes selectPop {
+  0% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+@keyframes checkPulse {
+  0%, 100% { background: rgba(255, 42, 95, 0.55); }
+  50% { background: rgba(255, 42, 95, 0.88); }
+}
+
+@keyframes bossPulse {
+  0%, 100% { box-shadow: 0 0 10px var(--s1-boss-glow); }
+  50% { box-shadow: 0 0 22px var(--s1-boss); }
+}
+
+@keyframes hintAppear {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dotBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+@keyframes ringSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bubblePop {
+  0% { transform: scale(0.75) translateX(-8px); opacity: 0; }
+  100% { transform: scale(1) translateX(0); opacity: 1; }
+}
+
+@keyframes slideInMove {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes currentMovePop {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@keyframes modalPop {
+  0% { transform: scale(0.8) translateY(16px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  :root { --board: calc(100vw - 20px); }
+  .layout { flex-direction: column; align-items: center; }
+  .side-col { width: var(--board); }
+  .panel { height: 420px; }
+}
+
+/* ---------- settings menu ---------- */
+.settings-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 14px 0 8px;
+}
+.settings-hint {
+  margin-top: 14px !important;
+  font-size: 12px !important;
+  color: #8f8d8a !important;
+}
+.modal .choices button.active {
+  background: var(--s1-accent);
+  color: #fff;
+  box-shadow: 0 3px 0 #5a189a;
+}
+.modal .choices button.active:hover {
+  background: #b165ed;
+}
