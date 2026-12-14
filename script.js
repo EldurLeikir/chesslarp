@@ -29,6 +29,21 @@
       taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."] },
     { name: "GothamChess", key: "gotham", elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] }
+        // ---- Season 1: No Limit to Larp ----
+    { name: "Larp", key: "larp", elo: 200, img: "bot_larp.png", flag: "🇮🇸",
+      taunts: ["Wait, knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Edge pawns are OP, trust me."] },
+    { name: "Martin", key: "martin", elo: 250, img: "bot_martin.png", flag: "🇮🇸",
+      taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."] },
+    { name: "Addih", key: "addih", elo: 1150, img: "bot_addih.png", flag: "🇮🇸",
+      taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"] },
+    { name: "Evil GothamChess", key: "evilgotham", elo: 1650, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
+      taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "Chat, clip that. Wait, what did I just do?", "The rook sac is ALWAYS correct."] },
+    { name: "Gabbi", key: "gabbi", elo: 1900, img: "bot_gabbi.png", flag: "🇮🇸",
+      taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."] },
+    { name: "Mittens", key: "mittens", elo: 1, img: "bot_mittens.png", flag: "🐈",
+      taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... your king is trapped."] },
+    { name: "Evil Mittens", key: "evilmittens", elo: 3200, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
+      taunts: ["Your king belongs to the void now. Meow. :3", "I was never a cat. I am the abyss.", "Mated in 4. Purr.", "Bow before the final boss."] }
   ];
 
   var DEFAULT_TOP = { name: "Spillari 2", rating: "(2500)", flag: "🇮🇸" };
@@ -911,7 +926,51 @@
     setBubble("The bot promises to behave. For now. 🙂");
   };
   document.getElementById("mode-1v1").onclick = function () { startGame("1v1"); };
-  document.getElementById("mode-bot").onclick = function () { startGame("bot"); };
+  document.getElementById("mode-bot").onclick = function () { openBotPicker(); };
+
+  // ---- bot picker: side panel menu to choose a bot ----
+  var $botOverlay = document.getElementById("bot-overlay");
+  var $botRoster = document.getElementById("bot-roster");
+
+  function renderBotRoster() {
+    $botRoster.innerHTML = "";
+    BOTS.forEach(function (b) {
+      var card = document.createElement("div");
+      card.className = "bot-card" + (b.boss ? " boss" : "") + (mode === "bot" && bot && bot.key === b.key ? " current" : "");
+      var img = document.createElement("img");
+      img.alt = b.name;
+      setImg(img, b.img, letterAvatar(b.name, b.boss ? 345 : 268));
+      var info = document.createElement("div");
+      info.className = "bot-info";
+      var nm = document.createElement("div");
+      nm.className = "bot-name";
+      nm.textContent = b.name + (b.boss ? " ☠" : "");
+      var el = document.createElement("div");
+      el.className = "bot-elo";
+      el.textContent = "Elo " + b.elo;
+      info.appendChild(nm);
+      info.appendChild(el);
+      card.appendChild(img);
+      card.appendChild(info);
+      card.onclick = function () {
+        $botOverlay.classList.add("hidden");
+        startGame("bot", b.key);
+      };
+      $botRoster.appendChild(card);
+    });
+  }
+
+  function openBotPicker() {
+    renderBotRoster();
+    document.getElementById("mode-overlay").classList.add("hidden");
+    $botOverlay.classList.remove("hidden");
+  }
+
+  document.getElementById("btn-change-bot").onclick = openBotPicker;
+  document.getElementById("btn-bot-cancel").onclick = function () {
+    $botOverlay.classList.add("hidden");
+    if (!mode) document.getElementById("mode-overlay").classList.remove("hidden");
+  };
 
   // ---- editable text (saved in this browser only) ----
   function store(k, v) { try { localStorage.setItem("chesslarp_" + k, v); } catch (e) {} }
@@ -949,7 +1008,7 @@
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
   function setImg(id, src, fallback) {
-    var img = document.getElementById(id);
+    var img = typeof id === "string" ? document.getElementById(id) : id;
     img.onerror = function () { img.onerror = null; img.src = fallback; };
     img.src = src;
   }
