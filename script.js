@@ -31,19 +31,19 @@
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] },
         // ---- Season 1: No Limit to Larp ----
     { name: "Larp", key: "larp", elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
-      taunts: ["Wait, knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Edge pawns are OP, trust me."] },
+      taunts: ["Wait knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Omg bro you suck"] },
     { name: "Martin", key: "martin", elo: 250, level: { depth: 1, noise: 180, random: 0.35 }, img: "bot_martin.png", flag: "🇮🇸",
       taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."] },
     { name: "Addih", key: "addih", elo: 1150, level: { depth: 2, noise: 60, random: 0.08 }, img: "bot_addih.png", flag: "🇮🇸",
       taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"] },
     { name: "Evil GothamChess", key: "evilgotham", elo: 1650, level: { depth: 6, noise: 12, time: 1500 }, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
-      taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "Chat, clip that. Wait, what did I just do?", "The rook sac is ALWAYS correct."] },
+      taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "AISHFKJLXHNHHHHHHHHHLNKM;ÆJ?", "The Queen sac is ALWAYS correct."] },
     { name: "Gabbi", key: "gabbi", elo: 1900, level: { depth: 8, noise: 0, time: 1800 }, img: "bot_gabbi.png", flag: "🇮🇸",
       taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."] },
     { name: "Mittens", key: "mittens", elo: 1, level: { depth: 40, noise: 0, time: 3000 }, img: "bot_mittens.png", flag: "🐈",
-      taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... your king is trapped."] },
+      taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... you suck."] },
     { name: "Evil Mittens", key: "evilmittens", elo: 3200, level: { depth: 40, noise: 0, time: 6000 }, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
-      taunts: ["Your king belongs to the void now. Meow. :3", "I was never a cat. I am the abyss.", "Mated in 4. Purr.", "Bow before the final boss."] }
+      taunts: ["Your king belongs to the void now. Meow. :3", "I'll kill your entire bloodline Meow. :3", "Mated in 4. Purr.", "Just wait until Ingibergur in Season 5."] }
   ];
 
   var DEFAULT_TOP = { name: "Spillari 2", rating: "(2500)", flag: "🇮🇸" };
