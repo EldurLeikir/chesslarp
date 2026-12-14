@@ -123,7 +123,8 @@
           <button id="btn-flip" title="Flip board">⇅</button>
           <button id="btn-sound" title="Toggle sound">🔊</button>
           <button id="btn-settings" title="Settings">⚙️</button>
-          <button id="btn-mode" title="Change game mode" style="font-size:15px;">1v1 / Bot</button>
+          <button id="btn-change-bot" title="Choose bot">🤖</button>
+          <button id="btn-mode" title="Change game mode" style="font-size:15px;">Play</button>
         </div>
       </div>
     </div>
@@ -150,7 +151,19 @@
 
       <div class="choices">
         <button id="mode-1v1">🧑‍🤝‍🧑 1v1<br><small>sit &amp; play</small></button>
-        <button id="mode-bot">🌐 Online Chess<br><small>vs a pro (easy)</small></button>
+        <button id="mode-bot">🌐 Online Chess<br><small>vs a bot (easy)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- bot picker: choose your opponent -->
+  <div class="overlay hidden" id="bot-overlay">
+    <div class="modal wide">
+      <h2>🤖 Choose Your Bot</h2>
+      <p>Pick an opponent from the Season 1 roster. Ratings are pure bravado.</p>
+      <div class="bot-roster" id="bot-roster"></div>
+      <div class="choices">
+        <button id="btn-bot-cancel">Back</button>
       </div>
     </div>
   </div>
