@@ -6,9 +6,8 @@
   <title>ChessLarp</title>
   <link rel="icon" href="pawn_larp.png">
   <link rel="stylesheet" href="style_s1.css">
-</head>
   <style>
-      .logo-link {
+    .logo-link {
       display: inline-block;
       transition: transform 0.25s ease;
     }
@@ -16,7 +15,54 @@
     .logo-link:hover {
       transform: scale(1.05);
     }
+
+    .season-banner {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(157, 78, 221, 0.22);
+      border: 1px solid rgba(157, 78, 221, 0.5);
+      color: #f7f5ff;
+      margin-bottom: 10px;
+    }
+
+    .season-highlights {
+      text-align: left;
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .season-highlights li {
+      margin-bottom: 5px;
+    }
+
+    .trailer-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(157, 78, 221, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+    }
+
+    .trailer-link {
+      color: #00f5d4;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .trailer-link:hover {
+      text-decoration: underline;
+    }
   </style>
+</head>
 <body>
   <div class="layout">
 
@@ -54,6 +100,7 @@
           <img class="logo" src="logo.png" alt="ChessLarp">
         </a>
       </header>
+      <div class="panel">
         <div class="panel-header" id="panel-title">
           <span class="panel-icon">🤖</span> <span id="panel-mode">Play Bots</span>
         </div>
@@ -83,11 +130,24 @@
 
   </div>
 
-  <!-- mode picker -->
+  <!-- mode picker / season 1 intro -->
   <div class="overlay" id="mode-overlay">
     <div class="modal">
-      <h2>ChessLarp</h2>
-      <p>No rules, no server. Choose your battlefield.</p>
+      <div class="season-banner">Season 1 • The Meme Awakening</div>
+      <h2>Season 1 of ChessLarp is HERE!</h2>
+      <p>No rules, no server. Here is what drops in Season 1:</p>
+
+      <ul class="season-highlights">
+        <li><strong>Meme &amp; Villain Bots:</strong> New personalities at varying Elos like Evil GothamChess, Mittens, and Evil Mittens.</li>
+        <li><strong>Friend Reskins:</strong> Custom Stockfish profiles named after your friends with their own vibe.</li>
+        <li><strong>Fresh Season 1 Theme:</strong> Neon void styling, speech bubble trash talk, and unhinged larp chaos.</li>
+      </ul>
+
+      <div class="trailer-box">
+        Watch the Trailer for Season 1 here:
+        <a class="trailer-link" href="https://www.youtube.com/@EldurLeikir" target="_blank" rel="noopener noreferrer">YouTube Trailer Link</a>
+      </div>
+
       <div class="choices">
         <button id="mode-1v1">🧑‍🤝‍🧑 1v1<br><small>sit &amp; play</small></button>
         <button id="mode-bot">🌐 Online Chess<br><small>vs a pro (easy)</small></button>
