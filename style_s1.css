@@ -425,12 +425,17 @@ button:active {
 .modal .choices button { height: 52px; min-width: 90px; font-size: 15px; color: #fff; }
 
 /* Optional Bot Roster Grid inside Modal */
+/* Optional Bot Roster Grid inside Modal */
+.modal.wide { max-width: 560px; }
 .bot-roster {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 16px;
   text-align: left;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 2px;
 }
 .bot-card {
   display: flex;
@@ -441,7 +446,7 @@ button:active {
   border: 1px solid rgba(157, 78, 221, 0.25);
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 0.18s var(--spring), border-color 0.2s ease;
+  transition: transform 0.18s var(--spring), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .bot-card:hover {
   transform: translateY(-2px);
@@ -453,6 +458,32 @@ button:active {
 .bot-card.boss:hover {
   border-color: var(--s1-boss);
   box-shadow: 0 0 12px var(--s1-boss-glow);
+}
+.bot-card.current {
+  border-color: var(--s1-cyan);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
+}
+.bot-card img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #352f4d;
+  border: 1px solid rgba(157, 78, 221, 0.35);
+  object-fit: cover;
+  flex: none;
+}
+.bot-card .bot-info { min-width: 0; }
+.bot-card .bot-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bot-card .bot-elo {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 /* ---------- keyframes ---------- */
