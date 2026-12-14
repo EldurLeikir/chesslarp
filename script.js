@@ -28,7 +28,7 @@
     { name: "Hikaru", key: "hikaru", elo: 2792, img: "hik_player.jpg", flag: "🇺🇸",
       taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."] },
     { name: "GothamChess", key: "gotham", elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
-      taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] }
+      taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] },
         // ---- Season 1: No Limit to Larp ----
     { name: "Larp", key: "larp", elo: 200, img: "bot_larp.png", flag: "🇮🇸",
       taunts: ["Wait, knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Edge pawns are OP, trust me."] },
@@ -62,6 +62,7 @@
   var pendingPromo = null; // {from, to}
   var legalCache = null;   // legal moves for selected: [[r,c],...]
   var gameId = 0;          // bumped on new game / undo so stale bot timers do nothing
+  var botBusy = false;     // true while the bot still has a move coming
 
   // ---- elements ----
   var $squares = document.getElementById("squares");
@@ -295,19 +296,6 @@
     return false;
   }
 
-  // does applying from->to leave `color` in check? castling is exempt (rule 1)
-  function leavesCheck(from, to, color) {
-    var p = board[from[0]][from[1]];
-    // rule 1: castling out of / through check is fine, only the landing square counts
-    var saved = board[to[0]][to[1]];
-    board[to[0]][to[1]] = p;
-    board[from[0]][from[1]] = null;
-    var bad = allKings(color).some(function (k) { return attacked(k[0], k[1], color === "w" ? "b" : "w"); });
-    board[from[0]][from[1]] = p;
-    board[to[0]][to[1]] = saved;
-    return bad;
-  }
-
   // legal destinations for the piece at (r,c)
   function legalDests(r, c) {
     var p = board[r][c];
@@ -321,7 +309,7 @@
       }
       // pawn diagonal to empty square must be a real en passant (already filtered in pieceDests)
       if (p[1] === "p" && !t && d[1] !== c && !canEP(r, c, d[0], d[1], color)) return false;
-      return !leavesCheck([r, c], d, color);
+      return safeAfter([r, c], d, color);
     });
   }
 
@@ -353,19 +341,26 @@
     return false;
   }
 
-  function normalKingSafe(from, to, color) {
+  // is (r,c) attacked by `by`, using the rules that attacker actually plays with
+  function threatened(r, c, by) {
+    return usesNormalRules(by) ? normalAttacked(r, c, by) : attacked(r, c, by);
+  }
+
+  // try a move on the board (incl. en passant and the castling partner), test, then put it back
+  function safeAfter(from, to, color) {
     var p = board[from[0]][from[1]];
-    var saved = board[to[0]][to[1]];
-    board[to[0]][to[1]] = p;
-    board[from[0]][from[1]] = null;
-    var k = null;
-    for (var r = 0; r < 8 && !k; r++) for (var c = 0; c < 8; c++) {
-      if (board[r][c] === color + "k") { k = [r, c]; break; }
+    var changes = [[from[0], from[1], null], [to[0], to[1], p]];
+    if (p[1] === "p" && from[1] !== to[1] && !board[to[0]][to[1]]) changes.push([from[0], to[1], null]);
+    if (p[1] === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2) {
+      var corner = to[1] > from[1] ? 7 : 0;
+      changes.push([to[0], (from[1] + to[1]) / 2, board[to[0]][corner]], [to[0], corner, null]);
     }
-    var bad = k ? normalAttacked(k[0], k[1], color === "w" ? "b" : "w") : true;
-    board[from[0]][from[1]] = p;
-    board[to[0]][to[1]] = saved;
-    return !bad;
+    var saved = changes.map(function (ch) { return board[ch[0]][ch[1]]; });
+    changes.forEach(function (ch) { board[ch[0]][ch[1]] = ch[2]; });
+    var foe = color === "w" ? "b" : "w";
+    var safe = !allKings(color).some(function (k) { return threatened(k[0], k[1], foe); });
+    changes.forEach(function (ch, i) { board[ch[0]][ch[1]] = saved[i]; });
+    return safe;
   }
 
   function normalDests(r, c) {
@@ -414,7 +409,7 @@
         var rookMoved = moves.some(function (m) { return m.from[0] === r && m.from[1] === cs[0]; });
         if (kingCanCastle(color, r, c) && !rookMoved && board[r][cs[0]] === color + "r" &&
             !board[r][cs[2]] && !board[r][cs[1]] && (cs[0] !== 0 || !board[r][1]) &&
-            !normalAttacked(r, c, foe) && !normalAttacked(r, cs[2], foe)) {
+            !threatened(r, c, foe) && !threatened(r, cs[2], foe)) {
           add(r, cs[1]);
         }
       });
@@ -422,20 +417,14 @@
     return out.filter(function (d) {
       var t = board[d[0]][d[1]];
       if (t && t[0] === color) return false;
-      return normalKingSafe([r, c], d, color);
+      return safeAfter([r, c], d, color);
     });
   }
 
-  function hasAnyMove(color) {
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      if (board[r][c] && board[r][c][0] === color && legalDests(r, c).length) return true;
-    }
-    return false;
-  }
   function sideInCheck(color) {
     var foe = color === "w" ? "b" : "w";
     return allKings(color).some(function (k) {
-      return usesNormalRules(color) ? normalAttacked(k[0], k[1], foe) : attacked(k[0], k[1], foe);
+      return threatened(k[0], k[1], foe);
     });
   }
   function sideHasMove(color) {
@@ -445,10 +434,6 @@
     }
     return false;
   }
-  function inCheck(color) {
-    return allKings(color).some(function (k) { return attacked(k[0], k[1], color === "w" ? "b" : "w"); });
-  }
-
   // ---- making a move ----
   // isBot: true only when the engine makes its own move (black, bot mode)
   function makeMove(from, to, promoChoice, isBot) {
@@ -545,6 +530,7 @@
     render();
     if (!gameOver && mode === "bot" && color === "w") {
       var gid = gameId;
+      botBusy = true;
       setTimeout(function () { if (gid === gameId) botMove(); }, 700);
     }
     return true;
@@ -618,24 +604,28 @@
   }
 
   function botMove() {
+    botBusy = false;
     if (gameOver || mode !== "bot") return;
     var all = botMoves();
     if (!all.length) return;
     var m = pickBotMove(all);
     makeMove(m.from, m.to, botPromoFor(m), true);
-    if (bot && !gameOver && Math.random() < 0.25) {
+    if (bot && !gameOver && !sideInCheck("w") && Math.random() < 0.25) {
       setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
     }
     // cheat perk: sometimes a sneaky second move
     if (botCheat && !gameOver && Math.random() < 0.25) {
       var gid2 = gameId;
+      botBusy = true;
       setTimeout(function () {
-        if (gameOver || mode !== "bot" || gid2 !== gameId) return;
+        if (gid2 !== gameId) return;
+        botBusy = false;
+        if (gameOver || mode !== "bot") return;
         var more = botMoves();
         if (!more.length) return;
         var m2 = pickBotMove(more);
         makeMove(m2.from, m2.to, botPromoFor(m2), true);
-        setBubble("Did you see that? No? Exactly. 😈");
+        if (!gameOver) setBubble("Did you see that? No? Exactly. 😈");
       }, 600);
     }
   }
@@ -717,7 +707,7 @@
     ["w", "b"].forEach(function (col) {
       allKings(col).forEach(function (k) {
         var foe = col === "w" ? "b" : "w";
-        if (usesNormalRules(col) ? normalAttacked(k[0], k[1], foe) : attacked(k[0], k[1], foe)) out.push(k);
+        if (threatened(k[0], k[1], foe)) out.push(k);
       });
     });
     return out;
@@ -767,7 +757,7 @@
   // by the colour of the last mover, so the cheating bot's double moves can't flip the turn
   function sideToMove() { return moves.length && moves[moves.length - 1].color === "w" ? "b" : "w"; }
   function humanTurn(color) {
-    if (gameOver || pendingPromo) return false;
+    if (gameOver || pendingPromo || botBusy) return false;
     var c = color || sideToMove();
     if (mode === "bot") return sideToMove() === "w" && c === "w"; // human is white only
     return c === sideToMove(); // 1v1: both humans, in turn order
@@ -858,9 +848,13 @@
     if (pendingPromo) return;
     if (!history.length) return;
     gameId++;
+    botBusy = false;
+    function whiteMoves() { return moves.filter(function (m) { return m.color === "w"; }).length; }
+    var before = whiteMoves();
     restore(history.pop());
-    while (mode === "bot" && history.length && sideToMove() === "b") {
-      restore(history.pop()); // undo the bot's reply too, back to your turn
+    // vs bot: go all the way back to before your own last move (incl. bot double moves)
+    while (mode === "bot" && history.length && whiteMoves() === before) {
+      restore(history.pop());
     }
     gameOver = false;
     selected = null; legalCache = null;
@@ -1029,6 +1023,8 @@
     mode = m;
     gameOver = false;
     pendingPromo = null;
+    botBusy = false;
+    document.getElementById("promo-overlay").classList.add("hidden");
     document.getElementById("mode-overlay").classList.add("hidden");
     document.getElementById("bot-overlay").classList.add("hidden");
     gameId++;
@@ -1053,7 +1049,9 @@
       document.querySelector(".panel").classList.toggle("boss-mode", !!bot.boss);
       setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
       refreshAvatars();
+      var greetId = gameId;
       setTimeout(function () {
+        if (greetId !== gameId || moves.length) return;
         setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
       }, 2500);
     } else {
