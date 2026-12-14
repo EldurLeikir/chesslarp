@@ -1025,11 +1025,12 @@
   }
 
   // ---- game setup ----
-  function startGame(m) {
+  function startGame(m, botKey) {
     mode = m;
     gameOver = false;
     pendingPromo = null;
     document.getElementById("mode-overlay").classList.add("hidden");
+    document.getElementById("bot-overlay").classList.add("hidden");
     gameId++;
     flipped = false;
     document.querySelector(".board-col").classList.remove("flipped");
@@ -1037,7 +1038,7 @@
     moves = []; history = []; lastMove = null; selected = null; legalCache = null;
 
     if (m === "bot") {
-      bot = BOTS[Math.floor(Math.random() * BOTS.length)]; // random pro
+      bot = botKey ? BOTS.filter(function (b) { return b.key === botKey; })[0] : BOTS[Math.floor(Math.random() * BOTS.length)]; // chosen or random
       flipped = false;
       // bot takes the top (black) seat
       var topName = document.getElementById("top-name");
@@ -1049,6 +1050,7 @@
       topRating.dataset.locked = "1";
       topFlag.textContent = bot.flag;
       document.getElementById("panel-mode").textContent = "Online Chess";
+      document.querySelector(".panel").classList.toggle("boss-mode", !!bot.boss);
       setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
       refreshAvatars();
       setTimeout(function () {
@@ -1056,6 +1058,7 @@
       }, 2500);
     } else {
       bot = null;
+      document.querySelector(".panel").classList.remove("boss-mode");
       document.getElementById("top-name").dataset.locked = "";
       document.getElementById("top-rating").dataset.locked = "";
       document.getElementById("top-flag").textContent = DEFAULT_TOP.flag;
