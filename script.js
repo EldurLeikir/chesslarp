@@ -23,28 +23,127 @@
 
   // ---- the pros ----
   var BOTS = [
-    { name: "Magnus Carlsen", key: "magnus", elo: 2804, img: "mc_player.jpg", flag: "🇳🇴",
+    { name: "Magnus Carlsen", key: "magnus", season: 1, elo: 2804, img: "mc_player.jpg", flag: "🇳🇴",
       taunts: ["I could play this blindfolded.", " Simply, simply excellent.", "Just slightly easier than my usual opponents.", "Hmm, interesting choice."] },
-    { name: "Hikaru", key: "hikaru", elo: 2792, img: "hik_player.jpg", flag: "🇺🇸",
+    { name: "Hikaru", key: "hikaru", season: 1, elo: 2792, img: "hik_player.jpg", flag: "🇺🇸",
       taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."] },
-    { name: "GothamChess", key: "gotham", elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
+    { name: "GothamChess", key: "gotham", season: 1, elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] },
         // ---- Season 1: No Limit to Larp ----
-    { name: "Larp", key: "larp", elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
+    { name: "Larp", key: "larp", season: 1, elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
       taunts: ["Wait knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Omg bro you suck"] },
-    { name: "Martin", key: "martin", elo: 250, level: { depth: 1, noise: 180, random: 0.35 }, img: "bot_martin.png", flag: "🇮🇸",
+    { name: "Martin", key: "martin", season: 1, elo: 250, level: { depth: 1, noise: 180, random: 0.35 }, img: "bot_martin.png", flag: "🇮🇸",
       taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."] },
-    { name: "Addih", key: "addih", elo: 1150, level: { depth: 2, noise: 60, random: 0.08 }, img: "bot_addih.png", flag: "🇮🇸",
+    { name: "Addih", key: "addih", season: 1, elo: 1150, level: { depth: 2, noise: 60, random: 0.08 }, img: "bot_addih.png", flag: "🇮🇸",
       taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"] },
-    { name: "Evil GothamChess", key: "evilgotham", elo: 1650, level: { depth: 6, noise: 12, time: 1500 }, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
+    { name: "Evil GothamChess", key: "evilgotham", season: 1, elo: 1650, level: { depth: 6, noise: 12, time: 1500 }, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
       taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "AISHFKJLXHNHHHHHHHHHLNKM;ÆJ?", "The Queen sac is ALWAYS correct."] },
-    { name: "Gabbi", key: "gabbi", elo: 1900, level: { depth: 8, noise: 0, time: 1800 }, img: "bot_gabbi.png", flag: "🇮🇸",
+    { name: "Gabbi", key: "gabbi", season: 1, elo: 1900, level: { depth: 8, noise: 0, time: 1800 }, img: "bot_gabbi.png", flag: "🇮🇸",
       taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."] },
-    { name: "Mittens", key: "mittens", elo: 1, level: { depth: 40, noise: 0, time: 3000 }, img: "bot_mittens.png", flag: "🐈",
+    { name: "Mittens", key: "mittens", season: 1, elo: 1, level: { depth: 40, noise: 0, time: 3000 }, img: "bot_mittens.png", flag: "🐈",
       taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... you suck."] },
-    { name: "Evil Mittens", key: "evilmittens", elo: 3200, level: { depth: 40, noise: 0, time: 6000 }, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
+    { name: "Evil Mittens", key: "evilmittens", season: 1, elo: 3200, level: { depth: 40, noise: 0, time: 6000 }, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
       taunts: ["Your king belongs to the void now. Meow. :3", "I'll kill your entire bloodline Meow. :3", "Mated in 4. Purr.", "Just wait until Ingibergur in Season 5."] }
   ];
+
+  // ================= SEASON 2: SCHOOL OF LARPERS =================
+  var BOTS_S2 = [
+    { name: "Marcel", key: "marcel", season: 2, elo: "6,7", level: { depth: 1, noise: 400, random: 0.95 }, img: "bot_marcel.png", flag: "🇮🇸",
+      tag: "The full laper",
+      taunts: ["I Tried my best and thats all that matters!", "Which one is the horse again?", "I moved! That counts right?", "Blunder is just a word."] },
+    { name: "Eryk", key: "eryk", season: 2, elo: 950, level: { depth: 2, noise: 120, random: 0.18 }, img: "bot_eryk.png", flag: "🇮🇸",
+      tag: "The Trap Hunter",
+      taunts: ["I'm so Evil and Smart!", "Fall for it. FALL FOR IT.", "This is one of my 3 tricks. Which one?", "Fool's mate speedrun."] },
+    { name: "Breki", key: "breki", season: 2, elo: 1100, level: { depth: 2, noise: 90, random: 0.12 }, img: "bot_breki.png", flag: "🇮🇸",
+      tag: "The Chaos Gambiteer",
+      taunts: ["Defense is for cowards.", "Every pawn. Forward. NOW.", "King safety is a myth.", "Gambit everything."] },
+    { name: "Jökull", key: "jokull", season: 2, elo: 1200, level: { depth: 3, noise: 50, random: 0.06 }, img: "bot_jokull.png", flag: "🇮🇸",
+      tag: "The Ice Wall",
+      taunts: ["Niger, Ahh autocorrect sorry. I tried to say nice move.", "Trade? Trade.", "Draw is a win for the wall.", "Everything must go (be traded)."] },
+    { name: "Jón", key: "jon", season: 2, elo: 1450, level: { depth: 4, noise: 20, random: 0.03 }, img: "bot_jon.png", flag: "🇮🇸",
+      tag: "The Calculated Tactician",
+      taunts: ["bro, are we deadass?", "Fork. Two moves. Trust.", "I saw that three moves ago.", "That was the plan. Probably."] },
+    { name: "Egill", key: "egill", season: 2, elo: 1700, level: { depth: 6, noise: 8, time: 1500 }, img: "bot_egill.png", flag: "🇮🇸",
+      tag: "The Berserker",
+      taunts: ["Ummm I love anime and uhh... chess hehe", "Nxf7!! It works this time. Trust me.", "The knight MUST die on f7.", "Sacrifices are personality."] },
+    { name: "Erna Kennari", key: "erna", season: 2, elo: 2032, level: { depth: 10, noise: 0, time: 2200 }, img: "bot_erna.png", flag: "🇮🇸", boss: true,
+      tag: "Icelandic Queen · Season 2 Final Boss 4",
+      taunts: ["Hættu að spila skák og farðu að vinna í íslensku.", "Þetta er ekki skák, þetta er harmleikur.", "Næst: umritun. Tvísvar. Í kvöld.", "Kennir þér skák eftir prófið."] },
+    { name: "Tryggvi", key: "tryggvi", season: 2, elo: 2500, level: { depth: 16, noise: 0, time: 3000 }, img: "bot_tryggvi.png", flag: "🇮🇸",
+      tag: "The Endgame Machine",
+      taunts: ["Rook endgames are easy.", "Half a pawn is a whole universe.", "Move 60 of 60. You are losing.", "Technique."] },
+    { name: "Tóti", key: "toti", season: 2, elo: 2348, level: { depth: 12, noise: 60, time: 1200 }, img: "bot_toti.png", flag: "🇮🇸", boss: true,
+      tag: "Season 2 Final Boss 3 · The Anger",
+      taunts: ["If you win i'm kicking you out of the school", "FAST. ANGRY. QUEEN OUT.", "No elaboration.", "HANGING MY QUEEN WAS ON PURPOSE. MOVE."] },
+    { name: "Stefán", key: "stefan", season: 2, elo: 2850, level: { depth: 22, noise: 0, time: 4000 }, img: "bot_stefan.png", flag: "🇮🇸", boss: true,
+      tag: "Season 2 Final Boss",
+      taunts: ["This is my first time playing chess. This also must be your first match right? Couse you blundered", "eval: -4.2. eval: -9. eval: resignation.", "I calculated your doom during your thinking time.", "Oh no. Anyway."] },
+    { name: "Kári Kennari", key: "kari", season: 2, elo: 2950, level: { depth: 26, noise: 0, time: 5000 }, img: "bot_kari.png", flag: "🇮🇸", boss: true,
+      tag: "The Windstorm · Season 2 Final Boss 2",
+      taunts: ["You almost got me there", "Blitz openings, happy face.", "Storm's here! ☔", "So close! Try again tomorrow."] }
+  ];
+  BOTS = BOTS.concat(BOTS_S2);
+
+  // ================= SEASON 2: RANDOM EVENTS =================
+  // Up to 3 random events per match, rolled at game start. Frequent, but not
+  // every game. // season 2 — events only change the larp rules humans play
+  // with; bots are never affected.
+  var EVENTS = [
+    { id: "killKing", name: "Regicide Only", desc: "Checkmate means nothing. You must KILL the king. Checks can be ignored." },
+    { id: "anyEP", name: "Universal En Passant", desc: "Any pawn can en passant, any time." },
+    { id: "anyCastle", name: "Wild Castling", desc: "Kings castle with ANY piece, ANY distance, any time." },
+    { id: "ownKill", name: "Friendly Fire", desc: "You can capture your own pieces." },
+    { id: "jumpOwn", name: "Ghost Pieces", desc: "Your sliding pieces jump over your own pieces." },
+    { id: "unicorn", name: "Unicorns! 🦄", desc: "Your knights are replaced by unicorns with a strange leap pattern." }
+  ];
+  var activeEvents = [];
+
+  function ev(id) { return activeEvents.some(function (e) { return e.id === id; }); }
+
+  function rollEvents() {
+    activeEvents = [];
+    // happens frequently, but not every game
+    if (Math.random() < 0.6) {
+      var count = 1 + (Math.random() * 3 | 0); // 1..3 events
+      var pool = EVENTS.slice();
+      for (var i = 0; i < count && pool.length; i++) {
+        activeEvents.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+      }
+    }
+    updateEventUI();
+  }
+
+  function updateEventUI() {
+    var banner = document.getElementById("event-banner");
+    if (!activeEvents.length) {
+      banner.classList.remove("on");
+      banner.innerHTML = "";
+      return;
+    }
+    banner.classList.add("on");
+    banner.innerHTML = "🎲 " + activeEvents.map(function (e) {
+      return "<b>" + e.name + "</b> — " + e.desc;
+    }).join(" &nbsp;•&nbsp; ");
+  }
+
+  function showEventReveal() {
+    var list = document.getElementById("event-list");
+    var sub = document.getElementById("event-sub");
+    list.innerHTML = "";
+    if (!activeEvents.length) {
+      sub.textContent = "The school gods rolled the dice... nothing happened this time. Plain larp chess!";
+    } else {
+      sub.textContent = "The school gods rolled the dice for this match:";
+      activeEvents.forEach(function (e) {
+        var d = document.createElement("div");
+        d.className = "event-card";
+        d.innerHTML = e.name + "<br><small style='font-weight:600;color:#6b6b8f'>" + e.desc + "</small>";
+        list.appendChild(d);
+      });
+    }
+    document.getElementById("event-overlay").classList.remove("hidden");
+  }
+
 
   var DEFAULT_TOP = { name: "Spillari 2", rating: "(2500)", flag: "🇮🇸" };
 
@@ -510,7 +609,13 @@
   }
 
   // en passant: only valid right after an enemy pawn's double step
+  // // season 2 event "anyEP": any pawn can en passant any time
   function canEP(r, c, rr, cc, color) {
+    // universal en passant: just needs an enemy pawn sitting beside us
+    if (ev("anyEP")) {
+      var anyEp = board[r] && board[r][cc];
+      return !!anyEp && anyEp[1] === "p" && anyEp[0] !== color && !board[rr][cc];
+    }
     if (!lastMove) return false;
     var t = board[lastMove.to[0]][lastMove.to[1]];
     if (!t || t[1] !== "p" || t[0] === color) return false;
@@ -548,10 +653,12 @@
   //  6. The knight moves like a normal knight (classic L-shape).
 
   // raw move patterns for a piece (pseudo-legal destinations)
-  function pieceDests(r, c) {
+  function pieceDests(r, c, human) {
     var p = board[r][c];
     var color = p[0], type = p[1];
     var out = [];
+    // // season 2: random events only ever apply to human larp moves, never bots
+    var hEv = function (id) { return human === true && ev(id); };
     function add(rr, cc) { if (inB(rr, cc) && !(rr === r && cc === c)) out.push([rr, cc]); }
 
     if (type === "p") {
@@ -575,6 +682,19 @@
     }
 
     if (type === "n") {
+      // // season 2 event "unicorn": knights become unicorns with a special leap pattern
+      if (hEv("unicorn")) {
+        // X squares: move & capture (leaps over pieces)
+        [[0, 2], [0, -2], [1, 2], [1, -2], [-1, 2], [-1, -2], [2, -1], [2, 0], [2, 1], [-2, -1], [-2, 0], [-2, 1]].forEach(function (d) { add(r + d[0], c + d[1]); });
+        // o squares: move only, cannot capture
+        [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) {
+          var rr = r + d[0], cc = c + d[1];
+          if (!inB(rr, cc)) return;
+          if (board[rr][cc]) unicornMoveOnly.push(rr * 8 + cc);
+          else out.push([rr, cc]);
+        });
+        return out;
+      }
       // rule 6: the knight moves like a normal knight (classic L-shape)
       [[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]].forEach(function (d) { add(r + d[0], c + d[1]); });
     }
@@ -595,7 +715,16 @@
         for (var i = 1; i < 8; i++) {
           var rr = r + d[0] * i, cc = c + d[1] * i;
           if (!inB(rr, cc)) break;
-          if (board[rr][cc]) { if (enemyAt(rr, cc, color)) out.push([rr, cc]); break; }
+          if (board[rr][cc]) {
+            var q2 = board[rr][cc];
+            if (q2[0] === color) {
+              // // season 2: "ownKill" lets you capture your own pieces; "jumpOwn" lets you jump them
+              if (hEv("ownKill")) out.push([rr, cc]);
+              if (!hEv("jumpOwn")) break;
+              continue;
+            }
+            out.push([rr, cc]); break;
+          }
           out.push([rr, cc]);
         }
       });
@@ -607,7 +736,16 @@
         for (var i = 1; i < 8; i++) {
           var rr = r + d[0] * i, cc = c + d[1] * i;
           if (!inB(rr, cc)) break;
-          if (board[rr][cc]) { if (enemyAt(rr, cc, color)) out.push([rr, cc]); break; }
+          if (board[rr][cc]) {
+            var q3 = board[rr][cc];
+            if (q3[0] === color) {
+              // // season 2: ownKill / jumpOwn (see rook)
+              if (hEv("ownKill")) out.push([rr, cc]);
+              if (!hEv("jumpOwn")) break;
+              continue;
+            }
+            out.push([rr, cc]); break;
+          }
           out.push([rr, cc]);
         }
       });
@@ -619,6 +757,18 @@
     if (type === "k") {
       for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
         if (dr2 || dc2) add(r + dr2, c + dc2);
+      }
+      // // season 2 event "anyCastle": castle with ANY piece at ANY distance,
+      // any time, even in check. King rides along its rank, partner joins it.
+      if (hEv("anyCastle")) {
+        [-1, 1].forEach(function (dc) {
+          for (var i = 2; i < 8; i++) {
+            var cc = c + dc * i;
+            if (cc < 0 || cc > 7) break;
+            if (!board[r][cc]) out.push([r, cc]); // the ride; partner picked in makeMove
+          }
+        });
+        return out;
       }
       // rule 1: castle with the piece on the corner (rook, knight, anything friendly)
       [[0, 2, 3], [7, 6, 5]].forEach(function (cs) {
@@ -688,18 +838,25 @@
   }
 
   // legal destinations for the piece at (r,c)
+  var unicornMoveOnly = []; // // season 2: unicorn "o" squares (move only, no capture)
   function legalDests(r, c) {
     var p = board[r][c];
     if (!p) return [];
     var color = p[0];
-    return pieceDests(r, c).filter(function (d) {
+    unicornMoveOnly = [];
+    return pieceDests(r, c, true).filter(function (d) {
       var t = board[d[0]][d[1]];
+      var key = d[0] * 8 + d[1];
+      // // season 2 event "unicorn": o-squares can never capture
+      if (unicornMoveOnly.indexOf(key) !== -1 && t) return false;
       if (t && t[0] === color) {
-        // only exception: nothing. own pieces block (bishop adjacency is capture-only of enemies)
-        return false;
+        // // season 2 event "ownKill": capturing your own pieces is allowed
+        if (!ev("ownKill")) return false;
       }
       // pawn diagonal to empty square must be a real en passant (already filtered in pieceDests)
       if (p[1] === "p" && !t && d[1] !== c && !canEP(r, c, d[0], d[1], color)) return false;
+      // // season 2 event "killKing": check rules are off, only killing the king wins
+      if (ev("killKing")) return true;
       return safeAfter([r, c], d, color);
     });
   }
@@ -846,7 +1003,9 @@
     var color = piece[0], type = piece[1];
     var target = board[to[0]][to[1]];
     var capture = !!target;
-    var isCastle = type === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) === 2;
+    // // season 2 event "anyCastle": the king's ride along its rank is also a castle
+    var isCastle = type === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) >= 2 &&
+                   (!ev("anyCastle") || !target || target[0] !== color || Math.abs(to[1] - from[1]) === 2);
 
     // promotion: ask (rule 4, includes king)
     if (type === "p" && to[0] === promoRow(color) && !promoChoice) {
@@ -869,7 +1028,17 @@
     var san;
     if (isCastle) {
       var kingside = to[1] > from[1];
+      // // season 2 "anyCastle": partner is the FIRST piece scanning from the
+      // edge inward (any piece, any distance). Otherwise it's the corner piece.
       var rookFrom = kingside ? 7 : 0;
+      if (ev("anyCastle") && Math.abs(to[1] - from[1]) !== 2) {
+        rookFrom = -1;
+        var scan = kingside ? 7 : 0, sstep = kingside ? -1 : 1;
+        for (var x = scan; x !== to[1]; x += sstep) {
+          if (board[to[0]][x] && x !== from[1]) { rookFrom = x; break; }
+        }
+        if (rookFrom === -1) rookFrom = kingside ? 7 : 0;
+      }
       var rookTo = kingside ? to[1] - 1 : to[1] + 1;
       board[to[0]][rookTo] = board[to[0]][rookFrom];
       board[to[0]][rookFrom] = null;
@@ -900,22 +1069,28 @@
     if (!allKings(opp).length) {
       // a cheating bot (or a promoted pawn) made the king disappear
       gameOver = true;
-      setBubble(opp === "w"
-        ? "FUCK!!!"
+      setBubble(ev("killKing")
+        ? "REGICIDE! The king has been SLAIN. " + (color === "w" ? "White" : "Black") + " wins 💀👑"
         : "FUCK!!!");
       render();
       return true;
     }
-    var oppInCheck = sideInCheck(opp);
-    if (!sideHasMove(opp)) {
-      gameOver = true;
-      if (oppInCheck) {
-        setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
-      } else {
-        setBubble("Stalemate... AH Almost almost");
+    if (ev("killKing")) {
+      // // season 2 event "killKing": checkmate does nothing. Only killing the
+      // king ends the game (checks are ignored while this event is active).
+      if (sideInCheck(opp)) setBubble("The king is in DANGER. Kill it to win! 💀");
+    } else {
+      var oppInCheck = sideInCheck(opp);
+      if (!sideHasMove(opp)) {
+        gameOver = true;
+        if (oppInCheck) {
+          setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
+        } else {
+          setBubble("Stalemate... AH Almost almost");
+        }
+      } else if (oppInCheck) {
+        setBubble("CHECK!");
       }
-    } else if (oppInCheck) {
-      setBubble("CHECK!");
     }
 
     render();
@@ -1128,7 +1303,13 @@
         if (!p) continue;
         var el = document.createElement("div");
         el.className = "piece";
-        el.style.backgroundImage = "url(" + PIECE_URL + p + ".png)";
+        var pieceImg = PIECE_URL + p + ".png";
+        // // season 2 event "unicorn": knights become unicorns (human knights only, bots unaffected)
+        if (ev("unicorn") && p[1] === "n" && !(mode === "bot" && p[0] === "b")) {
+          pieceImg = p[0] === "w" ? "white_unicorn.png" : "black_unicorn.png";
+          el.classList.add("unicorn");
+        }
+        el.style.backgroundImage = "url(" + pieceImg + ")";
         el.dataset.r = r; el.dataset.c = c;
         placeEl(el, r, c);
         $pieces.appendChild(el);
@@ -1360,13 +1541,19 @@
   document.getElementById("mode-1v1").onclick = function () { startGame("1v1"); };
   document.getElementById("mode-bot").onclick = function () { openBotPicker(); };
 
+  // // season 2: random event reveal overlay
+  document.getElementById("btn-events-done").onclick = function () {
+    document.getElementById("event-overlay").classList.add("hidden");
+  };
+
   // ---- bot picker: side panel menu to choose a bot ----
   var $botOverlay = document.getElementById("bot-overlay");
   var $botRoster = document.getElementById("bot-roster");
+  var rosterSeason = 1; // // season 2: bots are split into Season 1 / Season 2 tabs
 
   function renderBotRoster() {
     $botRoster.innerHTML = "";
-    BOTS.forEach(function (b) {
+    BOTS.filter(function (b) { return (b.season || 1) === rosterSeason; }).forEach(function (b) {
       var card = document.createElement("div");
       card.className = "bot-card" + (b.boss ? " boss" : "") + (mode === "bot" && bot && bot.key === b.key ? " current" : "");
       var img = document.createElement("img");
@@ -1379,7 +1566,7 @@
       nm.textContent = b.name + (b.boss ? " ☠" : "");
       var el = document.createElement("div");
       el.className = "bot-elo";
-      el.textContent = "Elo " + b.elo;
+      el.textContent = (b.tag ? b.tag + " · " : "") + "Elo " + b.elo;
       info.appendChild(nm);
       info.appendChild(el);
       card.appendChild(img);
@@ -1391,6 +1578,18 @@
       $botRoster.appendChild(card);
     });
   }
+
+  // // season 2: season tabs
+  document.querySelectorAll(".season-tab").forEach(function (tab) {
+    tab.onclick = function () {
+      rosterSeason = parseInt(tab.dataset.season, 10) || 1;
+      document.querySelectorAll(".season-tab").forEach(function (t) {
+        t.classList.toggle("active-s1", t === tab && rosterSeason === 1);
+        t.classList.toggle("active-s2", t === tab && rosterSeason === 2);
+      });
+      renderBotRoster();
+    };
+  });
 
   function openBotPicker() {
     renderBotRoster();
@@ -1472,8 +1671,14 @@
     board = freshBoard();
     moves = []; history = []; lastMove = null; selected = null; legalCache = null;
 
+    // // season 2: roll up to 3 random events for this match (humans only, bots unaffected)
+    rollEvents();
+    showEventReveal();
+
     if (m === "bot") {
       bot = botKey ? BOTS.filter(function (b) { return b.key === botKey; })[0] : BOTS[Math.floor(Math.random() * BOTS.length)]; // chosen or random
+      // // season 2: Kahoot/Blooket theme when a Season 2 bot is on the board
+      document.body.classList.toggle("s2", !!bot && bot.season === 2);
       flipped = false;
       // bot takes the top (black) seat
       var topName = document.getElementById("top-name");
@@ -1495,6 +1700,7 @@
       }, 2500);
     } else {
       bot = null;
+      document.body.classList.remove("s2");
       document.querySelector(".panel").classList.remove("boss-mode");
       document.getElementById("top-name").dataset.locked = "";
       document.getElementById("top-rating").dataset.locked = "";
