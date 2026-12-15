@@ -6,6 +6,7 @@
   <title>ChessLarp</title>
   <link rel="icon" href="pawn_larp.png">
   <link rel="stylesheet" href="style_s1.css">
+  <link rel="stylesheet" href="style_s2.css">
   <style>
     .logo-link {
       display: inline-block;
@@ -65,6 +66,9 @@
 </head>
 <body>
   <div class="layout">
+
+    <!-- random events banner (season 2) -->
+    <div id="event-banner"></div>
 
     <!-- LEFT: board + players -->
     <div class="board-col">
@@ -134,13 +138,13 @@
   <!-- mode picker / season 1 intro -->
   <div class="overlay" id="mode-overlay">
     <div class="modal">
-      <div class="season-banner">Season 1 • The Meme Awakening</div>
-      <h2>Season 1 of ChessLarp is HERE!</h2>
-      <p>No rules, no server. Here is what drops in Season 1:</p>
+      <div class="season-banner">Season 2 • The Meme Awakening</div>
+      <h2>Season 2 of ChessLarp is HERE!</h2>
+      <p>No rules, no server. Here is what drops in Season 2:</p>
 
       <ul class="season-highlights">
-        <li><strong>Meme &amp; Villain Bots:</strong> New personalities at varying Elos like Evil GothamChess, Mittens, and Evil Mittens.</li>
-        <li><strong>Fresh Season 1 Theme:</strong> Neon void styling, speech bubble trash talk, and unhinged larp chaos.</li>
+        <li><strong> &amp;Bots:</strong> </li>
+        <li><strong>Fresh Season 2 Theme:</strong> How are you going to Larp your way through this oæne?</li>
       </ul>
 
       <div class="trailer-box">
@@ -159,10 +163,26 @@
   <div class="overlay hidden" id="bot-overlay">
     <div class="modal wide">
       <h2>🤖 Choose Your Bot</h2>
-      <p>Pick an opponent from the Season 1 roster. Ratings are pure bravado.</p>
+      <p>Pick an opponent. Ratings are pure bravado.</p>
+      <div class="season-tabs">
+        <button class="season-tab active-s1" id="tab-s1" data-season="1">Season 1</button>
+        <button class="season-tab" id="tab-s2" data-season="2">Season 2 · School Of Larpers</button>
+      </div>
       <div class="bot-roster" id="bot-roster"></div>
       <div class="choices">
         <button id="btn-bot-cancel">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- season 2: random events reveal -->
+  <div class="overlay hidden" id="event-overlay">
+    <div class="modal">
+      <h2>🎲 Random Events!</h2>
+      <p id="event-sub">The school gods rolled the dice for this match:</p>
+      <div id="event-list"></div>
+      <div class="choices">
+        <button id="btn-events-done">Let's Go 🎓</button>
       </div>
     </div>
   </div>
