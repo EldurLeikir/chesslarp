@@ -59,7 +59,7 @@
       taunts: ["Defense is for cowards.", "Every pawn. Forward. NOW.", "King safety is a myth.", "Gambit everything."] },
     { name: "Jökull", key: "jokull", season: 2, elo: 1200, level: { depth: 3, noise: 50, random: 0.06 }, img: "bot_jokull.png", flag: "🇮🇸",
       tag: "The Ice Wall",
-      taunts: ["Niger, Ahh autocorrect sorry. I tried to say nice move.", "Trade? Trade.", "Draw is a win for the wall.", "Everything must go (be traded)."] },
+      taunts: ["Niger, Ahh autocorrect sorry. I tried to say nice move.", "Kys.", "Draw is a win for the wall.", "Everything must go (be traded)."] },
     { name: "Jón", key: "jon", season: 2, elo: 1450, level: { depth: 4, noise: 20, random: 0.03 }, img: "bot_jon.png", flag: "🇮🇸",
       tag: "The Calculated Tactician",
       taunts: ["bro, are we deadass?", "Fork. Two moves. Trust.", "I saw that three moves ago.", "That was the plan. Probably."] },
