@@ -1,0 +1,265 @@
+/* === style_s2.css — Season 2: School Of Larpers ===
+   Kahoot / Blooket inspired: bright flat colors, chunky rounded
+   buttons, simple triangle & circle shapes, playful classroom energy. */
+
+/* ---------- Season 2 palette ---------- */
+body.s2 {
+  --s2-purple: #46178f;   /* kahoot purple */
+  --s2-red:    #e21b3c;
+  --s2-blue:   #1368ce;
+  --s2-yellow: #ffa602;
+  --s2-green:  #26890c;
+  --s2-bg:     #46178f;
+  --s2-panel:  #ffffff;
+  --s2-panel-2:#f2f2f8;
+  --s2-text:   #1c1c3c;
+  --s2-muted:  #6b6b8f;
+  --s2-shape1: #ff5c8a;
+  --s2-shape2: #46c2ff;
+  --s2-shape3: #ffd23f;
+}
+
+/* ---------- page background: flat purple + floating shapes ---------- */
+body.s2 {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 92, 138, 0.55) 0 42px, transparent 43px),
+    radial-gradient(circle at 88% 12%, rgba(70, 194, 255, 0.5) 0 56px, transparent 57px),
+    radial-gradient(circle at 92% 78%, rgba(255, 210, 63, 0.5) 0 38px, transparent 39px),
+    radial-gradient(circle at 6% 84%, rgba(38, 137, 12, 0.45) 0 48px, transparent 49px),
+    linear-gradient(160deg, #5b21b6 0%, var(--s2-bg) 55%, #31126b 100%);
+  background-attachment: fixed;
+  color: var(--s2-text);
+}
+body.s2::before {
+  /* simple floating triangles, very Blooket */
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, transparent 46%, rgba(255,255,255,0.08) 46% 54%, transparent 54%) 20% 40% / 90px 90px no-repeat,
+    linear-gradient(45deg, transparent 46%, rgba(255,255,255,0.08) 46% 54%, transparent 54%) 75% 60% / 70px 70px no-repeat,
+    linear-gradient(200deg, transparent 46%, rgba(255,255,255,0.07) 46% 54%, transparent 54%) 55% 15% / 60px 60px no-repeat;
+  animation: s2Float 14s ease-in-out infinite alternate;
+}
+@keyframes s2Float {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-18px) rotate(4deg); }
+}
+
+/* ---------- board ---------- */
+body.s2 .board-wrap {
+  border: 6px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 0 rgba(28, 28, 60, 0.35), 0 22px 40px rgba(0, 0, 0, 0.35);
+}
+body.s2 .board {
+  background-image: url("https://assets-themes.chess.com/image/x4gE6/200.png"); /* light classroom board; fallback keeps s1 board */
+  background-size: 100% 100%;
+}
+body.s2 .sq.check {
+  background: rgba(226, 27, 60, 0.8);
+  animation: s2Check 1s steps(2) infinite; /* snappy, game-show style */
+}
+@keyframes s2Check {
+  0%, 100% { background: rgba(226, 27, 60, 0.55); }
+  50%      { background: rgba(226, 27, 60, 0.9); }
+}
+body.s2 .sq.last { background: rgba(255, 166, 2, 0.55); }
+body.s2 .sq.selected { background: rgba(19, 104, 206, 0.55); }
+body.s2 .dot::after { background: rgba(28, 28, 60, 0.35); }
+
+/* ---------- player rows ---------- */
+body.s2 .avatar {
+  border: 3px solid #ffffff;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 0 rgba(28, 28, 60, 0.3);
+}
+body.s2 .pname { color: #ffffff; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+body.s2 .pname:hover { color: var(--s2-yellow); }
+body.s2 .prating { color: rgba(255,255,255,0.85); }
+body.s2 .flag { font-size: 14px; }
+
+/* ---------- side panel: white card, chunky shadow ---------- */
+body.s2 .panel {
+  background: var(--s2-panel);
+  color: var(--s2-text);
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 0 rgba(28, 28, 60, 0.35), 0 18px 34px rgba(0, 0, 0, 0.3);
+}
+body.s2 .panel-header {
+  background: var(--s2-purple);
+  color: #ffffff;
+  border-bottom: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+body.s2 .bot-avatar {
+  border: 4px solid var(--s2-yellow);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 0 rgba(28, 28, 60, 0.3);
+}
+body.s2 .bubble {
+  background: var(--s2-yellow);
+  color: #1c1c3c;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 rgba(28, 28, 60, 0.25);
+}
+body.s2 .bubble::before { border-right-color: var(--s2-yellow); }
+body.s2 .opening {
+  background: var(--s2-panel-2);
+  color: var(--s2-blue);
+  border-top: 3px solid #e7e7f4;
+  border-bottom: 3px solid #e7e7f4;
+  font-weight: 800;
+}
+body.s2 .opening:hover { background: #e7e7f4; color: var(--s2-red); }
+body.s2 .move-num { color: var(--s2-muted); }
+body.s2 .mv:hover { background: rgba(19, 104, 206, 0.15); }
+body.s2 .mv.current { background: var(--s2-blue); color: #fff; }
+
+/* chunky game-show buttons */
+body.s2 button {
+  background: #ffffff;
+  color: var(--s2-text);
+  border: none;
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #b9b9d6;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+body.s2 button:hover {
+  background: var(--s2-panel-2);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #b9b9d6;
+  color: var(--s2-text);
+}
+body.s2 button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b9b9d6;
+}
+body.s2 .controls-small button { border-radius: 10px; }
+
+/* boss panel = red alert, kahoot wrong-answer energy */
+body.s2 .panel.boss-mode {
+  box-shadow: 0 10px 0 #7a0f22, 0 18px 34px rgba(0, 0, 0, 0.35);
+}
+body.s2 .panel.boss-mode .panel-header { background: var(--s2-red); }
+body.s2 .panel.boss-mode .bot-avatar {
+  border-color: var(--s2-red);
+  animation: s2BossWiggle 1.6s ease-in-out infinite;
+}
+@keyframes s2BossWiggle {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50%      { transform: rotate(3deg) scale(1.06); }
+}
+
+/* ---------- overlays & modals ---------- */
+body.s2 .overlay { background: rgba(28, 12, 66, 0.85); }
+body.s2 .modal {
+  background: #ffffff;
+  color: var(--s2-text);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 14px 0 rgba(28, 28, 60, 0.4), 0 26px 50px rgba(0, 0, 0, 0.45);
+}
+body.s2 .modal h2 { color: var(--s2-purple); font-weight: 900; }
+body.s2 .modal p { color: var(--s2-muted); font-weight: 600; }
+body.s2 .modal .choices button { color: #fff; }
+body.s2 .modal .choices button:nth-child(4n+1) { background: var(--s2-red);    box-shadow: 0 5px 0 #a01028; }
+body.s2 .modal .choices button:nth-child(4n+2) { background: var(--s2-blue);   box-shadow: 0 5px 0 #0c4a91; }
+body.s2 .modal .choices button:nth-child(4n+3) { background: var(--s2-yellow); box-shadow: 0 5px 0 #bd7c00; color: #1c1c3c; }
+body.s2 .modal .choices button:nth-child(4n+4) { background: var(--s2-green);  box-shadow: 0 5px 0 #1a6308; }
+body.s2 .modal .choices button:hover { filter: brightness(1.08); }
+body.s2 .modal .choices button.active {
+  outline: 4px solid #1c1c3c;
+  outline-offset: 2px;
+}
+
+/* season tabs in the bot picker */
+.season-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.season-tab {
+  min-width: 130px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  background: #b9b9d6;
+  box-shadow: 0 4px 0 #8f8fb8;
+}
+.season-tab:hover { transform: translateY(-1px); }
+.season-tab.active-s1 { background: var(--s1-accent, #9d4edd); box-shadow: 0 4px 0 #5a189a; }
+.season-tab.active-s2 { background: var(--s2-red, #e21b3c); box-shadow: 0 4px 0 #a01028; }
+
+/* season 2 roster cards: white cards with colored side bars */
+body.s2 .bot-card {
+  background: var(--s2-panel-2);
+  border: 3px solid transparent;
+  border-radius: 12px;
+}
+body.s2 .bot-card:hover { border-color: var(--s2-blue); transform: translateY(-2px); }
+body.s2 .bot-card.boss { border-color: var(--s2-red); }
+body.s2 .bot-card.current { border-color: var(--s2-green); }
+body.s2 .bot-card img { border-radius: 10px; background: #fff; border: 2px solid #d9d9ee; }
+body.s2 .bot-name { color: var(--s2-text); }
+body.s2 .bot-elo { color: var(--s2-muted); font-weight: 700; }
+
+/* ---------- random event banner (in-game) ---------- */
+#event-banner {
+  display: none;
+  margin: 0 auto 8px;
+  max-width: var(--board);
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(90deg, var(--s2-red), var(--s2-yellow), var(--s2-blue));
+  box-shadow: 0 5px 0 rgba(28, 28, 60, 0.35);
+  text-align: center;
+}
+#event-banner.on { display: block; animation: s2BannerIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+#event-banner b { color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.3); }
+@keyframes s2BannerIn {
+  from { transform: scale(0.7) rotate(-2deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* random event reveal overlay (kahoot question vibe) */
+#event-overlay .event-card {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--s2-purple);
+  margin: 10px 0;
+  padding: 12px 16px;
+  background: var(--s2-panel-2);
+  border-radius: 12px;
+  border-left: 8px solid var(--s2-yellow);
+  text-align: left;
+  animation: s2BannerIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+#event-overlay .event-card:nth-child(2) { animation-delay: 0.1s; }
+#event-overlay .event-card:nth-child(3) { animation-delay: 0.2s; }
+#event-overlay .event-card:nth-child(4) { animation-delay: 0.3s; }
+
+/* unicorn pieces pop a little */
+.piece.unicorn { filter: drop-shadow(0 0 6px rgba(255, 210, 63, 0.9)); }
+
+@media (max-width: 860px) {
+  #event-banner { max-width: var(--board); }
+}
