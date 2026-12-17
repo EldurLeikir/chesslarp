@@ -24,26 +24,36 @@
   // ---- the pros ----
   var BOTS = [
     { name: "Magnus Carlsen", key: "magnus", season: 1, elo: 2804, img: "mc_player.jpg", flag: "🇳🇴",
-      taunts: ["I could play this blindfolded.", " Simply, simply excellent.", "Just slightly easier than my usual opponents.", "Hmm, interesting choice."] },
+      taunts: ["I could play this blindfolded.", " Simply, simply excellent.", "Just slightly easier than my usual opponents.", "Hmm, interesting choice."],
+      mateWin: ["Simply, simply checkmate.", "Blindfolded. Obviously."], mateLose: ["Interesting. Very interesting."] },
     { name: "Hikaru", key: "hikaru", season: 1, elo: 2792, img: "hik_player.jpg", flag: "🇺🇸",
-      taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."] },
+      taunts: ["I'M NOT INDIAN!", "How big is it?", "Wanna crack?", "Wow that was so hot."],
+      mateWin: ["GG. Too easy.", "That was so hot."], mateLose: ["No. Rematch. NOW."] },
     { name: "GothamChess", key: "gotham", season: 1, elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
-      taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."] },
+      taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."],
+      mateWin: ["CHECKMATE!!! CLIP IT, CHAT!!!", "THE MATE!!!"], mateLose: ["Chat, I'm washed."] },
         // ---- Season 1: No Limit to Larp ----
     { name: "Larp", key: "larp", season: 1, elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
-      taunts: ["Wait knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Omg bro you suck"] },
+      taunts: ["Wait knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Omg bro you suck"],
+      mateWin: ["Wait, THAT'S checkmate?? I win?", "Omg bro YOU lost"], mateLose: ["Wait the game ended?? I was still looking at my pawn."] },
     { name: "Martin", key: "martin", season: 1, elo: 250, level: { depth: 1, noise: 180, random: 0.35 }, img: "bot_martin.png", flag: "🇮🇸",
-      taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."] },
+      taunts: ["I'm just happy to be here!", "Good game! Wait, we're still playing?", "Oops. My bad, friend.", "That was on purpose! ...Probably."],
+      mateWin: ["Oh! I won! That was on purpose!", "Good game, friend!"], mateLose: ["Oops. My bad, king.", "Good game! Wait, we're done?"] },
     { name: "Addih", key: "addih", season: 1, elo: 1150, level: { depth: 2, noise: 60, random: 0.08 }, img: "bot_addih.png", flag: "🇮🇸",
-      taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"] },
+      taunts: ["PLAY CHESS! Alien Gambit", "Scholar's Mate speedrun, any%.", "Fork incoming. Count on it.", "Bb5?? No no. Ba3!!"],
+      mateWin: ["SCHOLAR'S MATE SPEEDRUN, 100%.", "GG. Alien Gambit never loses."], mateLose: ["speedrun failed, chat. new PB next time."] },
     { name: "Evil GothamChess", key: "evilgotham", season: 1, elo: 1650, level: { depth: 6, noise: 12, time: 1500 }, img: "bot_evilgotham.png", flag: "🇺🇸", boss: true,
-      taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "AISHFKJLXHNHHHHHHHHHLNKM;ÆJ?", "The Queen sac is ALWAYS correct."] },
+      taunts: ["THe rook is? Roooook? Rookk? I'm gotham no wait goth- no rook? I feel no wait rook?", "I sacrifice... EVERYTHING.", "AISHFKJLXHNHHHHHHHHHLNKM;ÆJ?", "The Queen sac is ALWAYS correct."],
+      mateWin: ["THE CHECKMATE!!! AISHFKJLXHNHHHHHHHHHLNKM;ÆJ?", "I sacrificed... everything. It worked."], mateLose: ["No no no wait rook? ROOK?? AISHFKJLXHNHH"] },
     { name: "Gabbi", key: "gabbi", season: 1, elo: 1900, level: { depth: 8, noise: 0, time: 1800 }, img: "bot_gabbi.png", flag: "🇮🇸",
-      taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."] },
+      taunts: ["Up half a pawn.", "This endgame will outlive you.", "Trade. Trade. Trade. Trade.", "Boring? Yes. Winning? Also yes."],
+      mateWin: ["Boring? Yes. Checkmate? Also yes.", "Up half a pawn. And mate."], mateLose: ["A draw was a win for me anyway. This was not a draw."] },
     { name: "Mittens", key: "mittens", season: 1, elo: 1, level: { depth: 40, noise: 0, time: 3000 }, img: "bot_mittens.png", flag: "🐈",
-      taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... you suck."] },
+      taunts: ["Meow. :3 (You are mated in 5.)", "elo 1 :3 hehe", "Just a smol kitty move.", "Purr... you suck."],
+      mateWin: ["Meow. :3 (I told you. Mated in 5.)", "Purr... smol kitty, big mate."], mateLose: ["...meow. :3 (this changes nothing)"] },
     { name: "Evil Mittens", key: "evilmittens", season: 1, elo: 3200, level: { depth: 40, noise: 0, time: 6000 }, img: "bot_evilmittens.png", flag: "🐈‍⬛", boss: true,
-      taunts: ["Your king belongs to the void now. Meow. :3", "I'll kill your entire bloodline Meow. :3", "Mated in 4. Purr.", "Just wait until Ingibergur in Season 5."] }
+      taunts: ["Your king belongs to the void now. Meow. :3", "I'll kill your entire bloodline Meow. :3", "Mated in 4. Purr.", "Just wait until Ingibergur in Season 5."],
+      mateWin: ["Mated in 4. Purr. :3", "Your king belongs to the void now. Meow. :3"], mateLose: ["Impossible. I'll see you in Season 5, Ingibergur."] }
   ];
 
   // ================= SEASON 2: SCHOOL OF LARPERS =================
@@ -1084,7 +1094,9 @@
       if (!sideHasMove(opp)) {
         gameOver = true;
         if (oppInCheck) {
-          setBubble("Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑");
+          var base = "Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑";
+          if (mode === "bot") base += " " + botMateLine(color === "b" ? "win" : "lose");
+          setBubble(base);
         } else {
           setBubble("Stalemate... AH Almost almost");
         }
@@ -1606,6 +1618,15 @@
   // ---- editable text (saved in this browser only) ----
   function store(k, v) { try { localStorage.setItem("chesslarp_" + k, v); } catch (e) {} }
   function load(k, d) { try { var v = localStorage.getItem("chesslarp_" + k); return v === null ? d : v; } catch (e) { return d; } }
+
+  // ---- per-bot checkmate lines ----
+  // Bots can define their own mateWin (they delivered mate) / mateLose
+  // (they got mated) line arrays. Falls back to their normal taunts.
+  function botMateLine(kind) {
+    if (!bot) return "";
+    var arr = kind === "win" ? (bot.mateWin || bot.taunts) : (bot.mateLose || bot.taunts);
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
 
   function setBubble(t) { document.getElementById("bubble").textContent = t; }
 
