@@ -53,7 +53,7 @@
       taunts: ["I Tried my best and thats all that matters!", "Which one is the horse again?", "I moved! That counts right?", "Blunder is just a word."] },
     { name: "Eryk", key: "eryk", season: 2, elo: 950, level: { depth: 2, noise: 120, random: 0.18 }, img: "bot_eryk.png", flag: "🇮🇸",
       tag: "The Trap Hunter",
-      taunts: ["I'm so Evil and Smart!", "Fall for it. FALL FOR IT.", "This is one of my 3 tricks. Which one?", "Fool's mate speedrun."] },
+      taunts: ["Which do you think is better? Pierogi or Bigos?", "Do you like kebab? If not, then you fucking should.", "Is Marcel majestic or is he frankly just a fatass?" ] },
     { name: "Breki", key: "breki", season: 2, elo: 1100, level: { depth: 2, noise: 90, random: 0.12 }, img: "bot_breki.png", flag: "🇮🇸",
       tag: "The Chaos Gambiteer",
       taunts: ["Defense is for cowards.", "Every pawn. Forward. NOW.", "King safety is a myth.", "Gambit everything."] },
