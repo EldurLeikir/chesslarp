@@ -31,7 +31,7 @@
       mateWin: ["GG. Too easy.", "That was so hot."], mateLose: ["No. Rematch. NOW."] },
     { name: "GothamChess", key: "gotham", season: 1, elo: 2318, img: "gc_player.jpg", flag: "🇺🇸",
       taunts: ["THE ROOK!!!", "Brilliant!!!", "Watch this, chat.", "Ingibergur you larper."],
-      mateWin: ["CHECKMATE!!! CLIP IT, CHAT!!!", "THE MATE!!!"], mateLose: ["Chat, I'm washed."] },
+      mateWin: ["Hey good game man!"], mateLose: ["I guess you are better then I thought."] },
         // ---- Season 1: No Limit to Larp ----
     { name: "Larp", key: "larp", season: 1, elo: 200, level: { depth: 1, noise: 250, random: 0.5 }, img: "bot_larp.png", flag: "🇮🇸",
       taunts: ["Wait knights move in an L??", "Is this the one where horses jump?", "I forgor my pawn existed.", "Omg bro you suck"],
@@ -63,7 +63,8 @@
       taunts: ["I Tried my best and thats all that matters!", "Which one is the horse again?", "I moved! That counts right?", "Blunder is just a word."] },
     { name: "Eryk", key: "eryk", season: 2, elo: 950, level: { depth: 2, noise: 120, random: 0.18 }, img: "bot_eryk.png", flag: "🇮🇸",
       tag: "The Trap Hunter",
-      taunts: ["Which do you think is better? Pierogi or Bigos?", "Do you like kebab? If not, then you fucking should.", "Is Marcel majestic or is he frankly just a fatass?" ] },
+      taunts: ["Which do you think is better? Pierogi or Bigos?", "Do you like kebab? If not, then you fucking should.", "Is Marcel majestic or is he frankly just a fatass?" ],
+      mateWin: ["Learn how to play the game, ty chuju jebany"], mateLose: ["Kurwa mać!"] },
     { name: "Breki", key: "breki", season: 2, elo: 1100, level: { depth: 2, noise: 90, random: 0.12 }, img: "bot_breki.png", flag: "🇮🇸",
       tag: "The Chaos Gambiteer",
       taunts: ["Defense is for cowards.", "Every pawn. Forward. NOW.", "King safety is a myth.", "Gambit everything."] },
