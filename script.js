@@ -95,6 +95,60 @@
   ];
   BOTS = BOTS.concat(BOTS_S2);
 
+  // ================= SEASON 3: LARPERS NEVER PLAY =================
+  // Personalities are applied to legal root moves after the normal search. The
+  // displayed Elo remains bravado; `stockfish` bots use the real local UCI engine.
+  var BOTS_S3 = [
+    { name: "Wyatt", key: "wyatt", season: 3, elo: 2500,
+      level: { depth: 14, noise: 0, time: 2600, style: "wyatt" },
+      img: "assets/bots/wyatt.png", flag: "🤠", tag: "The Alien Gambit Cowboy",
+      voice: "audio/bots/wyatt.wav", voiceText: "This is my town boy!",
+      taunts: ["This is my town boy!", "Alien Gambit. No refunds."] },
+    { name: "Pearl", key: "pearl", season: 3, elo: 1240,
+      level: { depth: 4, noise: 45, random: 0.08, time: 900, style: "pearl" },
+      img: "assets/bots/pearl.png", flag: "🤠", tag: "Pawn Enthusiast",
+      voice: "audio/bots/pearl.wav", voiceText: "Pawns are the best pieces",
+      taunts: ["Pawns are the best pieces", "Every pawn deserves its moment."] },
+    { name: "Bandit", key: "bandit", season: 3, elo: 100,
+      level: { depth: 1, noise: 350, random: 0.55, time: 500, style: "bandit" },
+      img: "assets/bots/bandit.png", flag: "🤠", tag: "Recruiter · Not Here to Win",
+      voice: "audio/bots/bandit.wav", voiceText: "Me and the boys are plannig to CheckMate the Sheriff you in?",
+      taunts: ["Me and the boys are plannig to CheckMate the Sheriff you in?", "Forget winning. Join the posse!"] },
+    { name: "Cactus", key: "cactus", season: 3, elo: 420,
+      level: { depth: 2, noise: 120, random: 0.12, time: 700, style: "cactus" },
+      img: "assets/bots/cactus.png", flag: "🌵", tag: "Capture Happy · Hugs Hurting",
+      voice: "audio/bots/cactus.wav", voiceText: "Give me a hug",
+      taunts: ["Give me a hug", "Even a pawn looks huggable. Wait…"] },
+    { name: "Bartender", key: "bartender", season: 3, elo: 69,
+      level: { depth: 1, noise: 500, random: 0.9, time: 400, style: "bartender" },
+      img: "assets/bots/bartender.png", flag: "🤠", tag: "Just Here for the Money",
+      voice: "audio/bots/bartender.wav", voiceText: "Do ya need a drink or just chess?",
+      taunts: ["Do ya need a drink or just chess?", "Your money is good at this saloon."] },
+    { name: "Horse", key: "horse", season: 3, elo: 4000, boss: true,
+      level: { depth: 30, noise: 0, time: 4500, style: "horse" },
+      img: "assets/bots/horse.png", flag: "🐴", tag: "Final Boss · Knight Rider",
+      voice: "audio/bots/horse.wav", voiceText: "Neeeeeigh",
+      taunts: ["Neeeeeigh", "Knight move. Knight move. KNIGHT MOVE."] },
+    { name: "StockFish CowBoy", key: "stockfish_cowboy", season: 3, elo: 3650, boss: true,
+      regularOnly: true, stockfish: { depth: 20, movetime: 2800 },
+      level: { depth: 30, noise: 0, time: 4500 },
+      img: "assets/bots/stockfish_cowboy.png", flag: "🤠", tag: "Final Boss · Real Stockfish 19",
+      voice: "audio/bots/stockfish_cowboy.wav", voiceText: "Its like shooting fish in a barrel!",
+      taunts: ["Its like shooting fish in a barrel!", "UCI says your cowboy hat is losing."] },
+    { name: "Sheriff", key: "sheriff", season: 3, elo: 3500, boss: true,
+      level: { depth: 22, noise: 0, time: 3800, style: "sheriff" },
+      img: "assets/bots/sheriff.png", flag: "⭐", tag: "Final Boss · Aggressive Lawman",
+      voice: "audio/bots/sheriff.wav", voiceText: "You Outlaws know guns but don't know chess",
+      taunts: ["You Outlaws know guns but don't know chess", "This town ain't big enough for your king."] },
+    { name: "Tumbleweed", key: "tumbleweed", season: 3, elo: "?", boss: true,
+      regularOnly: true, stockfish: { depth: 26, movetime: 4200 },
+      level: { depth: 36, noise: 0, time: 6000, style: "tumbleweed" },
+      img: "assets/bots/tumbleweed.png", flag: "🌵", tag: "Final Boss · Really Hard to Beat",
+      voice: "audio/bots/tumbleweed.wav", voiceText: "... whistling wind noises ...",
+      taunts: ["*... whistling wind noises ...*", "*... rolls ominously toward your king ...*"] }
+  ];
+  BOTS = BOTS.concat(BOTS_S3);
+
   // ================= SEASON 2: RANDOM EVENTS =================
   // Up to 3 random events per match, rolled at game start. Frequent, but not
   // every game. // season 2 — events only change the larp rules humans play
@@ -512,8 +566,67 @@
         var f = m & 63, t = (m >> 6) & 63, promo = (m >> 12) & 7;
         return { from: [f >> 3, f & 7], to: [t >> 3, t & 7], promo: promo ? " pnbrqk"[promo] : null };
       }
-      // beginners sometimes just move something
-      if (Math.random() < (level.random || 0)) return out(root[Math.random() * root.length | 0]);
+      function styled(fallback) {
+        var style = level.style;
+        if (!style) return fallback;
+        function at(fr, fc, tr, tc) {
+          for (var k = 0; k < root.length; k++) {
+            if ((root[k] & 63) === fr * 8 + fc && ((root[k] >> 6) & 63) === tr * 8 + tc) return root[k];
+          }
+          return null;
+        }
+        function randomOf(pool) { return pool.length ? pool[Math.random() * pool.length | 0] : fallback; }
+        function matching(type) {
+          return root.filter(function (m) { return (bd[m & 63] & 7) === type; });
+        }
+        function captures() {
+          return root.filter(function (m) { return !!bd[(m >> 6) & 63] || (m >> 15) === 1; });
+        }
+        var pool, preferred, blackMoves;
+        if (style === "wyatt") {
+          blackMoves = pos.moves.filter(function (m) { return m.color === "b"; }).length;
+          // e7e5, b8c6, then c6d4: the saloon's very questionable Alien Gambit.
+          preferred = blackMoves === 0 ? at(1, 4, 3, 4) : blackMoves === 1 ? at(0, 1, 2, 2) : blackMoves === 2 ? at(2, 2, 3, 3) : null;
+          if (preferred !== null && Math.random() < 0.94) return preferred;
+          pool = captures();
+          return pool.length && Math.random() < 0.35 ? randomOf(pool) : fallback;
+        }
+        if (style === "pearl") {
+          pool = matching(P);
+          return pool.length && Math.random() < 0.8 ? randomOf(pool) : fallback;
+        }
+        if (style === "bandit") {
+          pool = root.filter(function (m) { return !bd[(m >> 6) & 63] && !(m >> 15) && !((m >> 12) & 7); });
+          return pool.length && Math.random() < 0.9 ? randomOf(pool) : fallback;
+        }
+        if (style === "cactus") {
+          pool = captures();
+          // Uniform among captures means a pawn is just as huggable as a queen.
+          return pool.length && Math.random() < 0.94 ? randomOf(pool) : fallback;
+        }
+        if (style === "bartender") return Math.random() < 0.88 ? randomOf(root) : fallback;
+        if (style === "horse") {
+          pool = matching(N);
+          return pool.length && Math.random() < 0.76 ? randomOf(pool) : fallback;
+        }
+        if (style === "sheriff") {
+          pool = root.filter(function (m) {
+            var u = play(m, side);
+            if (!u) return false;
+            var check = inCheck(side ^ 1);
+            unmake(u);
+            return check;
+          });
+          if (pool.length && Math.random() < 0.78) return randomOf(pool);
+          pool = captures();
+          return pool.length && Math.random() < 0.58 ? randomOf(pool) : fallback;
+        }
+        if (style === "tumbleweed" && Math.random() < 0.08) return randomOf(root);
+        return fallback;
+      }
+      // Beginners sometimes just move something. Styled bots apply their
+      // personality after search instead of bypassing it here.
+      if (!level.style && Math.random() < (level.random || 0)) return out(root[Math.random() * root.length | 0]);
 
       nodes = 0; stop = false;
       deadline = level.time ? Date.now() + level.time : 0;
@@ -544,7 +657,7 @@
         }
         if (alpha > MATE - 100) break;
       }
-      return out(best);
+      return out(styled(best));
     }
     return { think: think, _generate: generate, _play: play, _unmake: unmake };
   }
@@ -564,6 +677,9 @@
   var legalCache = null;   // legal moves for selected: [[r,c],...]
   var gameId = 0;          // bumped on new game / undo so stale bot timers do nothing
   var botBusy = false;     // true while the bot still has a move coming
+  var moveRecords = [];    // immutable before/after positions used by game review
+  var gameResult = null;   // { winner: "w" | "b" | null, reason: string }
+  var reviewTimer = null;
 
   // ---- elements ----
   var $squares = document.getElementById("squares");
@@ -583,6 +699,63 @@
     var a = sounds[name];
     try { a.currentTime = 0; a.play().catch(function () {}); } catch (e) {}
   }
+
+  // ---- Season 3 music and bot voices ----
+  var s3Music = new Audio("s3_music.mp3");
+  s3Music.loop = true;
+  s3Music.volume = 0;
+  var s3MusicTimer = null;
+  var voiceCache = {};
+  var botVoice = null;
+
+  function updateS3Music() {
+    var pickerOpen = !document.getElementById("bot-overlay").classList.contains("hidden");
+    var browsingOtherSeason = pickerOpen && typeof rosterSeason !== "undefined" && rosterSeason !== 3;
+    var wanted = soundOn && mode === "bot" && bot && bot.season === 3 && !browsingOtherSeason;
+    if (s3MusicTimer) { clearInterval(s3MusicTimer); s3MusicTimer = null; }
+    var target = wanted ? 0.32 : 0;
+    if (wanted) {
+      try {
+        var promise = s3Music.play();
+        if (promise && promise.catch) promise.catch(function () {});
+      } catch (e) {}
+    }
+    s3MusicTimer = setInterval(function () {
+      var difference = target - s3Music.volume;
+      if (Math.abs(difference) < 0.015) {
+        s3Music.volume = target;
+        clearInterval(s3MusicTimer);
+        s3MusicTimer = null;
+        if (!wanted) s3Music.pause();
+        return;
+      }
+      s3Music.volume = Math.max(0, Math.min(1, s3Music.volume + difference * 0.16));
+    }, 45);
+  }
+
+  function playBotVoice(who) {
+    if (!soundOn || !who || !who.voice) return;
+    if (botVoice) { botVoice.pause(); botVoice = null; }
+    var a = voiceCache[who.voice];
+    if (!a) { a = new Audio(who.voice); voiceCache[who.voice] = a; }
+    botVoice = a;
+    try {
+      a.currentTime = 0;
+      a.volume = 0.9;
+      var promise = a.play();
+      if (promise && promise.catch) promise.catch(function () {
+        // Speech fallback is only for browsers that block or cannot decode WAV.
+        if (soundOn && who.voiceText && "speechSynthesis" in window) {
+          var utterance = new SpeechSynthesisUtterance(who.voiceText);
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        }
+      });
+    } catch (e) {}
+  }
+
+  // Browsers may require one more gesture before allowing looping audio.
+  document.addEventListener("pointerdown", function () { updateS3Music(); }, { passive: true });
 
   // ---- helpers ----
   function freshBoard() {
@@ -641,8 +814,10 @@
     return !moves.some(function (m) { return m.color === color && m.from[0] === home && m.from[1] === 4; });
   }
   function promoRow(color) { return color === "w" ? 0 : 7; }
+  // Stockfish bots always play regular chess, even if global cheat mode is on.
+  function botUsesCheat() { return botCheat && !(bot && bot.regularOnly); }
   // the honest bot (black, bot mode, cheating off) plays regular chess
-  function usesNormalRules(color) { return mode === "bot" && color === "b" && !botCheat; }
+  function usesNormalRules(color) { return mode === "bot" && color === "b" && !botUsesCheat(); }
 
   // visual position of a board square (accounts for flip)
   function vis(r, c) { return flipped ? [7 - r, 7 - c] : [r, c]; }
@@ -1025,10 +1200,13 @@
       return true;
     }
 
+    var capturedPiece = target;
+    var reviewBefore = JSON.parse(snapshot());
     history.push(snapshot());
 
     // en passant
     if (type === "p" && !target && from[1] !== to[1] && canEP(from[0], from[1], to[0], to[1], color)) {
+      capturedPiece = board[from[0]][to[1]];
       board[from[0]][to[1]] = null;
       capture = true;
     }
@@ -1066,6 +1244,11 @@
 
     moves.push({ san: san, color: color, from: from, to: to });
     lastMove = { from: from, to: to };
+    moveRecords.push({
+      san: san, color: color, piece: type, from: from.slice(), to: to.slice(),
+      promo: promoChoice || null, captured: capturedPiece || null,
+      before: reviewBefore, after: JSON.parse(snapshot())
+    });
     selected = null;
     legalCache = null;
 
@@ -1079,7 +1262,7 @@
     var opp = color === "w" ? "b" : "w";
     if (!allKings(opp).length) {
       // a cheating bot (or a promoted pawn) made the king disappear
-      gameOver = true;
+      finishGame(color, "king-captured");
       setBubble(ev("killKing")
         ? "REGICIDE! The king has been SLAIN. " + (color === "w" ? "White" : "Black") + " wins 💀👑"
         : "FUCK!!!");
@@ -1093,7 +1276,7 @@
     } else {
       var oppInCheck = sideInCheck(opp);
       if (!sideHasMove(opp)) {
-        gameOver = true;
+        finishGame(oppInCheck ? color : null, oppInCheck ? "checkmate" : "stalemate");
         if (oppInCheck) {
           var base = "Checkmate! " + (color === "w" ? "White" : "Black") + " wins 👑";
           if (mode === "bot") base += " " + botMateLine(color === "b" ? "win" : "lose");
@@ -1125,7 +1308,7 @@
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       var p = board[r][c];
       if (!p || p[0] !== "b") continue;
-      if (botCheat) {
+      if (botUsesCheat()) {
         // cheating: plays larp chess just like you, ignores check rules
         pieceDests(r, c).forEach(function (d) {
           var t = board[d[0]][d[1]];
@@ -1154,7 +1337,7 @@
         var moved = board[m.from[0]][m.from[1]];
         board[m.to[0]][m.to[1]] = moved;
         board[m.from[0]][m.from[1]] = null;
-        if (!botCheat && attacked(m.to[0], m.to[1], "w")) {
+        if (!botUsesCheat() && attacked(m.to[0], m.to[1], "w")) {
           score -= PIECE_VALUE[moved[1]] * 6;
         }
         board[m.from[0]][m.from[1]] = moved;
@@ -1175,7 +1358,7 @@
   function botPromoFor(m) {
     var bp = board[m.from[0]][m.from[1]];
     if (bp[1] === "p" && m.to[0] === promoRow(bp[0])) {
-      return botCheat
+      return botUsesCheat()
         ? ["q", "q", "r", "n", "b", "k"][Math.floor(Math.random() * 6)] // larp promo
         : ["q", "q", "q", "r", "n", "b"][Math.floor(Math.random() * 6)]; // regular promo
     }
@@ -1184,13 +1367,13 @@
 
   // Season 1 bots (the ones with a `level`) think in a Web Worker so the page doesn't freeze.
   // Magnus, Hikaru and GothamChess still follow the difficulty setting.
-  var worker = null, localEngine = null;
+  var worker = null, localEngine = null, stockfishWorker = null;
 
   function thinkHere(pos, level, done) {
     // fallback without workers: cap the think time, since the page is frozen meanwhile
     setTimeout(function () {
       localEngine = localEngine || larpEngine();
-      var capped = { depth: level.depth, noise: level.noise, random: level.random, time: Math.min(level.time || 1500, 1500) };
+      var capped = { depth: level.depth, noise: level.noise, random: level.random, style: level.style, time: Math.min(level.time || 1500, 1500) };
       done(localEngine.think(pos, capped));
     }, 30);
   }
@@ -1199,19 +1382,130 @@
     try {
       var src = larpEngine.toString() +
         "\nvar engine = larpEngine(); onmessage = function (e) { postMessage(engine.think(e.data.pos, e.data.level)); };";
-      worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
-    } catch (e) { thinkHere(pos, level, done); return; }
-    worker.onmessage = function (e) { done(e.data); };
-    worker.onerror = function (e) { e.preventDefault(); stopThinking(); thinkHere(pos, level, done); };
-    worker.postMessage({ pos: pos, level: level });
+      var url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      worker = new Worker(url);
+      worker.onmessage = function (e) { URL.revokeObjectURL(url); done(e.data); };
+      worker.onerror = function (e) { e.preventDefault(); URL.revokeObjectURL(url); stopThinking(); thinkHere(pos, level, done); };
+      worker.postMessage({ pos: pos, level: level });
+    } catch (e) { thinkHere(pos, level, done); }
   }
   function stopThinking() {
     if (worker) { worker.terminate(); worker = null; }
+    if (stockfishWorker) { stockfishWorker.terminate(); stockfishWorker = null; }
+  }
+
+  function positionFEN() {
+    var kings = { w: 0, b: 0 };
+    var rows = [];
+    for (var r = 0; r < 8; r++) {
+      var row = "", empty = 0;
+      for (var c = 0; c < 8; c++) {
+        var p = board[r][c];
+        if (!p) { empty++; continue; }
+        if (empty) { row += empty; empty = 0; }
+        if (p[1] === "k") kings[p[0]]++;
+        if (p[1] === "p" && (r === 0 || r === 7)) return null;
+        row += p[0] === "w" ? p[1].toUpperCase() : p[1];
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    // Promoted extra kings and other non-standard positions are not valid UCI FEN.
+    if (kings.w !== 1 || kings.b !== 1 || !botMoves().length) return null;
+    function right(color, rookCol, letter) {
+      var home = color === "w" ? 7 : 0;
+      if (board[home][4] !== color + "k" || board[home][rookCol] !== color + "r") return "";
+      var moved = moves.some(function (m) {
+        return m.color === color && ((m.from[0] === home && (m.from[1] === 4 || m.from[1] === rookCol)) ||
+          (m.to[0] === home && m.to[1] === rookCol));
+      });
+      return moved ? "" : letter;
+    }
+    var castling = right("w", 7, "K") + right("w", 0, "Q") + right("b", 7, "k") + right("b", 0, "q") || "-";
+    var ep = "-";
+    if (lastMove && lastMove.from[1] === lastMove.to[1] && Math.abs(lastMove.from[0] - lastMove.to[0]) === 2) {
+      var lp = board[lastMove.to[0]][lastMove.to[1]];
+      if (lp && lp[1] === "p") ep = sqName((lastMove.from[0] + lastMove.to[0]) / 2, lastMove.from[1]);
+    }
+    return rows.join("/") + " b " + castling + " " + ep + " 0 " + (Math.floor(moves.length / 2) + 1);
+  }
+
+  function uciToMove(uci) {
+    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+    return {
+      from: [8 - parseInt(uci[1], 10), uci.charCodeAt(0) - 97],
+      to: [8 - parseInt(uci[3], 10), uci.charCodeAt(2) - 97],
+      promo: uci.length === 5 ? uci[4] : null
+    };
+  }
+
+  function thinkStockfish(pos, options, done) {
+    stopThinking();
+    var fen = positionFEN();
+    if (!fen) { done(null); return; }
+    var finished = false;
+    var timeout = null;
+    var sf = null;
+    function finish(move) {
+      if (finished) return;
+      finished = true;
+      if (timeout) clearTimeout(timeout);
+      if (sf) {
+        sf.terminate();
+        if (stockfishWorker === sf) stockfishWorker = null;
+      }
+      done(move);
+    }
+    try {
+      sf = new Worker("vendor/stockfish/stockfish.js");
+      stockfishWorker = sf;
+      sf.onmessage = function (e) {
+        if (finished || typeof e.data !== "string") return;
+        var match = e.data.match(/^bestmove\s+(\S+)/);
+        if (!match) return;
+        var move = uciToMove(match[1]);
+        if (move) {
+          var legal = botMoves().some(function (m) {
+            return m.from[0] === move.from[0] && m.from[1] === move.from[1] && m.to[0] === move.to[0] && m.to[1] === move.to[1];
+          });
+          if (!legal) move = null;
+        }
+        finish(move);
+      };
+      sf.onerror = function (e) { e.preventDefault(); finish(null); };
+      timeout = setTimeout(function () { finish(null); }, (options.movetime || 3000) + 6000);
+      sf.postMessage("uci");
+      sf.postMessage("setoption name Threads value 1");
+      sf.postMessage("setoption name Hash value 16");
+      sf.postMessage("isready");
+      sf.postMessage("ucinewgame");
+      sf.postMessage("position fen " + fen);
+      sf.postMessage("go depth " + (options.depth || 20) + " movetime " + (options.movetime || 3000));
+    } catch (e) { finish(null); }
   }
 
   // picks a move for black and hands it to done(); does nothing if the game changed meanwhile
   function chooseBotMove(done) {
     var gid = gameId;
+    var pos = { board: board, moves: moves, lastMove: lastMove, cheat: botUsesCheat() };
+    function localThink() {
+      think(pos, bot.level, function (m) {
+        if (gid !== gameId) return;
+        botBusy = false;
+        if (!m || gameOver || mode !== "bot") return;
+        done(m, m.promo);
+      });
+    }
+    if (bot.stockfish) {
+      botBusy = true;
+      thinkStockfish(pos, bot.stockfish, function (m) {
+        if (gid !== gameId) return;
+        if (!m || gameOver || mode !== "bot") { botBusy = false; if (!gameOver) localThink(); return; }
+        botBusy = false;
+        done(m, m.promo || botPromoFor(m));
+      });
+      return;
+    }
     if (!bot.level) {
       var all = botMoves();
       if (!all.length) return;
@@ -1220,13 +1514,7 @@
       return;
     }
     botBusy = true;
-    var pos = { board: board, moves: moves, lastMove: lastMove, cheat: botCheat };
-    think(pos, bot.level, function (m) {
-      if (gid !== gameId) return;
-      botBusy = false;
-      if (!m || gameOver || mode !== "bot") return;
-      done(m, m.promo);
-    });
+    localThink();
   }
 
   function botMove() {
@@ -1236,9 +1524,10 @@
       makeMove(m.from, m.to, promo, true);
       if (bot && !gameOver && !sideInCheck("w") && Math.random() < 0.25) {
         setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+        playBotVoice(bot);
       }
       // cheat perk: sometimes a sneaky second move
-      if (botCheat && !gameOver && Math.random() < 0.25) {
+      if (botUsesCheat() && !gameOver && Math.random() < 0.25) {
         var gid2 = gameId;
         botBusy = true;
         setTimeout(function () {
@@ -1253,6 +1542,297 @@
       }
     });
   }
+
+  // ================= GAME REVIEW COACH =================
+  // The coach is deliberately conservative: ordinary moves are skipped. Tactical
+  // claims are checked against the recorded position rather than guessed from SAN.
+  var reviewData = null, reviewRows = [], reviewIndex = 0;
+  var reviewAudio = null, reviewAdvanceTimer = null, reviewPlaying = false;
+  var reviewToken = 0;
+  var REVIEW_VOICE = {
+    blunder: { label: "Blunder", files: ["levy_blunder.wav", "levy_blunder2.wav", "levy_blunder3.wav"], speech: ["That was horrible. What were you thinking?", "You really just handed that over.", "Are you serious?"] },
+    mateFail: { label: "Mate in one missed", files: ["levy_checkmate_in_one_fail.wav", "levy_checkmate_in_one_fail2.wav"], speech: ["How do you miss that? Mate in one.", "Mate in one!"] },
+    checkmate: { label: "Checkmate — you win", files: ["levy_checkmate.wav"], speech: ["Checkmate! Finally."] },
+    checkmated: { label: "You were checkmated", files: ["levy_checkmated.wav", "levy_checkmated2.wav"], speech: ["It's over.", "Are we deadass? You got checkmated."] },
+    goodOpening: { label: "Good opening", files: ["levy_good_opening.wav"], speech: ["Nice opening! Good opening."] },
+    queenKill: { label: "You captured the enemy queen", files: ["levy_kill_enemy_queen.wav"], speech: ["Nice! You got his queen."] },
+    badOpening: { label: "Questionable opening", files: ["levy_opening_bad.wav", "levy_opening_bad2.wav", "levy_opening_bad3.wav"], speech: ["What is this opening?", "What is this opening? My eyes are hurting.", "What is this opening?"] },
+    queenDies: { label: "Your queen was captured", files: ["levy_queen_dies.wav"], speech: ["Boom. Queen gone."] }
+  };
+
+  function reviewVoice(kind) {
+    var def = REVIEW_VOICE[kind];
+    var i = Math.floor(Math.random() * def.files.length);
+    return { kind: kind, label: def.label, file: def.files[i], speech: def.speech[i] };
+  }
+
+  function cloneReviewValue(value) { return JSON.parse(JSON.stringify(value)); }
+
+  function withReviewPosition(pos, callback) {
+    var saved = { board: board, moves: moves, lastMove: lastMove };
+    board = cloneReviewValue(pos.board);
+    moves = cloneReviewValue(pos.moves || []);
+    lastMove = cloneReviewValue(pos.lastMove || null);
+    try { return callback(); } finally { board = saved.board; moves = saved.moves; lastMove = saved.lastMove; }
+  }
+
+  function reviewLegalMoves(color) {
+    var out = [];
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var p = board[r][c];
+      if (!p || p[0] !== color) continue;
+      var dests = usesNormalRules(color) ? normalDests(r, c) : legalDests(r, c);
+      dests.forEach(function (d) { out.push({ from: [r, c], to: [d[0], d[1]], promo: "q" }); });
+    }
+    return out;
+  }
+
+  function applyReviewMove(move, color) {
+    var from = move.from, to = move.to;
+    var p = board[from[0]][from[1]];
+    if (!p) return [];
+    var changes = [];
+    function put(r, c, value) { changes.push([r, c, board[r][c]]); board[r][c] = value; }
+    put(from[0], from[1], null);
+    put(to[0], to[1], p);
+    if (p[1] === "p" && from[1] !== to[1] && !changes[1][2]) put(from[0], to[1], null);
+    if (p[1] === "k" && from[0] === to[0] && Math.abs(to[1] - from[1]) >= 2) {
+      var corner = to[1] > from[1] ? 7 : 0;
+      var rookTo = to[1] > from[1] ? to[1] - 1 : to[1] + 1;
+      var rook = board[to[0]][corner];
+      put(to[0], corner, null);
+      put(to[0], rookTo, rook);
+    }
+    if (p[1] === "p" && to[0] === promoRow(color)) board[to[0]][to[1]] = color + (move.promo || "q");
+    return changes;
+  }
+
+  function restoreReviewMove(changes) {
+    for (var i = changes.length - 1; i >= 0; i--) board[changes[i][0]][changes[i][1]] = changes[i][2];
+  }
+
+  function reviewMatePosition(pos, color) {
+    return withReviewPosition(pos, function () {
+      if (!allKings(color).length) return true;
+      return sideInCheck(color) && !sideHasMove(color);
+    });
+  }
+
+  function reviewMateInOne(pos, color) {
+    return withReviewPosition(pos, function () {
+      var foe = color === "w" ? "b" : "w";
+      var legal = reviewLegalMoves(color);
+      for (var i = 0; i < legal.length; i++) {
+        var changes = applyReviewMove(legal[i], color);
+        var mate = !allKings(foe).length || (sideInCheck(foe) && !sideHasMove(foe));
+        restoreReviewMove(changes);
+        if (mate) return legal[i];
+      }
+      return null;
+    });
+  }
+
+  function reviewHangsMajor(pos, color) {
+    return withReviewPosition(pos, function () {
+      var foe = color === "w" ? "b" : "w";
+      var legal = reviewLegalMoves(foe);
+      for (var i = 0; i < legal.length; i++) {
+        var m = legal[i], target = board[m.to[0]][m.to[1]];
+        if (!target || target[0] !== color || (target[1] !== "q" && target[1] !== "r")) continue;
+        var changes = applyReviewMove(m, foe);
+        var recapture = reviewLegalMoves(color).some(function (reply) {
+          return reply.to[0] === m.to[0] && reply.to[1] === m.to[1];
+        });
+        restoreReviewMove(changes);
+        if (!recapture) return true;
+      }
+      return false;
+    });
+  }
+
+  function reviewOpening(record) {
+    var dr = record.to[0] - record.from[0];
+    if (record.piece === "q" || record.piece === "k" || record.piece === "r") return "badOpening";
+    if (record.piece === "p") {
+      if (record.to[1] === 0 || record.to[1] === 7 || dr > 0) return "badOpening";
+      if (record.to[1] >= 2 && record.to[1] <= 5 && dr < 0) return "goodOpening";
+    }
+    if ((record.piece === "n" || record.piece === "b") && record.from[0] === 7 && record.to[0] <= 5) return "goodOpening";
+    return null;
+  }
+
+  function analyzeReview() {
+    var records = reviewData.records;
+    var result = reviewData.result;
+    var whiteMoves = 0;
+    reviewRows = records.map(function (record, index) {
+      var row = { record: record, index: index, voice: null };
+      var terminal = result && index === records.length - 1;
+      if (record.color === "w") {
+        whiteMoves++;
+        if (record.captured === "bq") row.voice = reviewVoice("queenKill");
+        if (!terminal && !row.voice) {
+          var missed = whiteMoves > 1 && !reviewMatePosition(record.after, "b") && reviewMateInOne(record.before, "w");
+          if (missed) row.voice = reviewVoice("mateFail");
+          else if (reviewHangsMajor(record.after, "w") || reviewMateInOne(record.after, "b")) row.voice = reviewVoice("blunder");
+          else if (whiteMoves === 1) {
+            var opening = reviewOpening(record);
+            if (opening) row.voice = reviewVoice(opening);
+          }
+        }
+      } else if (record.captured === "wq") row.voice = reviewVoice("queenDies");
+      return row;
+    });
+    if (result && records.length && (result.reason === "checkmate" || result.reason === "king-captured")) {
+      reviewRows[records.length - 1].voice = reviewVoice(result.winner === "w" ? "checkmate" : "checkmated");
+    }
+  }
+
+  function renderReviewRows() {
+    var list = document.getElementById("review-moves");
+    list.innerHTML = "";
+    reviewRows.forEach(function (row, i) {
+      var el = document.createElement("div");
+      el.className = "review-move";
+      el.dataset.index = i;
+      var number = Math.floor(i / 2) + 1 + (row.record.color === "w" ? ". " : "… ");
+      var move = document.createElement("span");
+      move.className = "review-san";
+      move.textContent = number + row.record.san;
+      var comment = document.createElement("span");
+      comment.className = "review-comment";
+      comment.textContent = row.voice ? row.voice.label : "No comment";
+      el.appendChild(move); el.appendChild(comment);
+      list.appendChild(el);
+      row.el = el;
+    });
+  }
+
+  function updateReviewProgress() {
+    var percent = reviewRows.length ? (reviewIndex / reviewRows.length) * 100 : 100;
+    document.getElementById("review-progress-bar").style.width = percent + "%";
+  }
+
+  function stopReview() {
+    reviewToken++;
+    reviewPlaying = false;
+    if (reviewAdvanceTimer) { clearTimeout(reviewAdvanceTimer); reviewAdvanceTimer = null; }
+    if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function scheduleReviewAdvance(token, delay) {
+    if (reviewAdvanceTimer) clearTimeout(reviewAdvanceTimer);
+    reviewAdvanceTimer = setTimeout(function () {
+      if (token !== reviewToken || !reviewPlaying) return;
+      reviewIndex++;
+      playReviewStep(token);
+    }, delay);
+  }
+
+  function playReviewSpeech(row, token, done) {
+    if (!soundOn || !("speechSynthesis" in window)) { done(); return; }
+    var utterance = new SpeechSynthesisUtterance(row.voice.speech);
+    utterance.rate = 1.02;
+    utterance.onend = done;
+    utterance.onerror = done;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function playReviewVoice(row, token) {
+    if (!soundOn) { scheduleReviewAdvance(token, 850); return; }
+    var finished = false;
+    function done() {
+      if (finished || token !== reviewToken) return;
+      finished = true;
+      scheduleReviewAdvance(token, 260);
+    }
+    var a = new Audio("audio/review/" + row.voice.file);
+    var speechStarted = false;
+    function fallback() {
+      if (speechStarted || finished) return;
+      speechStarted = true;
+      playReviewSpeech(row, token, done);
+    }
+    reviewAudio = a;
+    a.volume = 0.95;
+    a.onended = done;
+    a.onerror = fallback;
+    var promise = a.play();
+    if (promise && promise.catch) promise.catch(fallback);
+    reviewAdvanceTimer = setTimeout(done, 9000);
+  }
+
+  function playReviewStep(token) {
+    if (token !== reviewToken || !reviewPlaying) return;
+    if (reviewAdvanceTimer) { clearTimeout(reviewAdvanceTimer); reviewAdvanceTimer = null; }
+    if (reviewIndex >= reviewRows.length) {
+      reviewPlaying = false;
+      document.getElementById("review-status").textContent = "Review complete. The rook has spoken.";
+      document.getElementById("review-current").textContent = "Replay the review or close this terminal.";
+      updateReviewProgress();
+      return;
+    }
+    var row = reviewRows[reviewIndex];
+    reviewRows.forEach(function (r) { if (r.el) r.el.classList.remove("active"); });
+    row.el.classList.add("active");
+    row.el.classList.add(row.voice ? "voiced" : "skipped");
+    row.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    document.getElementById("review-current").textContent = row.record.san + " — " + (row.voice ? row.voice.label : "No comment; skipping.");
+    document.getElementById("review-status").textContent = row.voice ? "Coach commentary:" : "Evil GothamChess says nothing.";
+    updateReviewProgress();
+    if (row.voice) playReviewVoice(row, token);
+    else scheduleReviewAdvance(token, 240);
+  }
+
+  function startReview() {
+    stopReview();
+    var token = reviewToken;
+    reviewIndex = 0;
+    reviewPlaying = true;
+    reviewRows.forEach(function (row) { if (row.el) row.el.className = "review-move"; });
+    document.getElementById("review-status").textContent = reviewRows.length ? "Reviewing every move. Silence means no comment." : "No moves to review yet.";
+    updateReviewProgress();
+    if (!reviewRows.length) {
+      reviewPlaying = false;
+      document.getElementById("review-current").textContent = "Play a move first, then come back for coaching.";
+      return;
+    }
+    playReviewStep(token);
+  }
+
+  function openReview() {
+    stopReview();
+    reviewData = {
+      records: cloneReviewValue(moveRecords), result: cloneReviewValue(gameResult),
+      mode: mode, events: activeEvents.map(function (e) { return e.id; })
+    };
+    document.getElementById("review-overlay").classList.remove("hidden");
+    document.getElementById("review-status").textContent = "Evil GothamChess is studying the game…";
+    analyzeReview();
+    renderReviewRows();
+    startReview();
+  }
+
+  function closeReview() {
+    stopReview();
+    document.getElementById("review-overlay").classList.add("hidden");
+  }
+
+  function finishGame(winner, reason) {
+    if (gameOver) return;
+    gameOver = true;
+    gameResult = { winner: winner, reason: reason };
+    var gid = gameId;
+    if (reviewTimer) clearTimeout(reviewTimer);
+    reviewTimer = setTimeout(function () {
+      if (gid === gameId && gameOver && moveRecords.length) openReview();
+    }, 1800);
+  }
+
+  document.getElementById("btn-review").onclick = openReview;
+  document.getElementById("review-replay").onclick = startReview;
+  document.getElementById("review-close").onclick = closeReview;
 
   // ---- rendering ----
   function render() {
@@ -1316,7 +1896,7 @@
         if (!p) continue;
         var el = document.createElement("div");
         el.className = "piece";
-        var pieceImg = PIECE_URL + p + ".png";
+        var pieceImg = document.body.classList.contains("s3") ? "assets/pieces/" + p + ".png" : PIECE_URL + p + ".png";
         // // season 2 event "unicorn": knights become unicorns (human knights only, bots unaffected)
         if (ev("unicorn") && p[1] === "n" && !(mode === "bot" && p[0] === "b")) {
           pieceImg = p[0] === "w" ? "white_unicorn.png" : "black_unicorn.png";
@@ -1479,6 +2059,8 @@
     if (!history.length) return;
     gameId++;
     stopThinking();
+    if (reviewTimer) { clearTimeout(reviewTimer); reviewTimer = null; }
+    closeReview();
     botBusy = false;
     function whiteMoves() { return moves.filter(function (m) { return m.color === "w"; }).length; }
     var before = whiteMoves();
@@ -1488,6 +2070,8 @@
       restore(history.pop());
     }
     gameOver = false;
+    gameResult = null;
+    moveRecords = moveRecords.slice(0, moves.length);
     selected = null; legalCache = null;
     render();
   };
@@ -1506,6 +2090,13 @@
   document.getElementById("btn-sound").onclick = function () {
     soundOn = !soundOn;
     this.textContent = soundOn ? "🔊" : "🔇";
+    if (!soundOn && botVoice) { botVoice.pause(); botVoice = null; }
+    if (!soundOn && reviewPlaying) {
+      if (reviewAudio) { reviewAudio.pause(); reviewAudio = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      scheduleReviewAdvance(reviewToken, 300);
+    }
+    updateS3Music();
   };
   document.getElementById("btn-mode").onclick = function () {
     document.getElementById("mode-overlay").classList.remove("hidden");
@@ -1562,13 +2153,35 @@
   // ---- bot picker: side panel menu to choose a bot ----
   var $botOverlay = document.getElementById("bot-overlay");
   var $botRoster = document.getElementById("bot-roster");
-  var rosterSeason = 1; // // season 2: bots are split into Season 1 / Season 2 tabs
+  var rosterSeason = 1; // bots are split into season tabs
+
+  function applySeasonTheme(season) {
+    document.body.classList.toggle("s2", season === 2);
+    document.body.classList.toggle("s3", season === 3);
+    document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : "ChessLarp";
+  }
+
+  function refreshSeasonTabs() {
+    document.querySelectorAll(".season-tab").forEach(function (tab) {
+      var season = parseInt(tab.dataset.season, 10) || 1;
+      tab.classList.toggle("active-s1", season === 1 && rosterSeason === 1);
+      tab.classList.toggle("active-s2", season === 2 && rosterSeason === 2);
+      tab.classList.toggle("active-s3", season === 3 && rosterSeason === 3);
+      tab.setAttribute("aria-pressed", rosterSeason === season ? "true" : "false");
+    });
+  }
 
   function renderBotRoster() {
     $botRoster.innerHTML = "";
     BOTS.filter(function (b) { return (b.season || 1) === rosterSeason; }).forEach(function (b) {
       var card = document.createElement("div");
       card.className = "bot-card" + (b.boss ? " boss" : "") + (mode === "bot" && bot && bot.key === b.key ? " current" : "");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Play against " + b.name + ", Elo " + b.elo);
+      card.onkeydown = function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
+      };
       var img = document.createElement("img");
       img.alt = b.name;
       setImg(img, b.img, letterAvatar(b.name, b.boss ? 345 : 268));
@@ -1592,28 +2205,33 @@
     });
   }
 
-  // // season 2: season tabs
+  // Season tabs also preview the theme; cancelling restores the active game.
   document.querySelectorAll(".season-tab").forEach(function (tab) {
     tab.onclick = function () {
       rosterSeason = parseInt(tab.dataset.season, 10) || 1;
-      document.querySelectorAll(".season-tab").forEach(function (t) {
-        t.classList.toggle("active-s1", t === tab && rosterSeason === 1);
-        t.classList.toggle("active-s2", t === tab && rosterSeason === 2);
-      });
+      refreshSeasonTabs();
+      applySeasonTheme(rosterSeason);
       renderBotRoster();
+      updateS3Music();
     };
   });
 
   function openBotPicker() {
+    if (mode === "bot" && bot) rosterSeason = bot.season || 1;
+    refreshSeasonTabs();
+    applySeasonTheme(rosterSeason);
     renderBotRoster();
     document.getElementById("mode-overlay").classList.add("hidden");
     $botOverlay.classList.remove("hidden");
+    updateS3Music();
   }
 
   document.getElementById("btn-change-bot").onclick = openBotPicker;
   document.getElementById("btn-bot-cancel").onclick = function () {
     $botOverlay.classList.add("hidden");
     if (!mode) document.getElementById("mode-overlay").classList.remove("hidden");
+    applySeasonTheme(mode === "bot" && bot ? (bot.season || 1) : 0);
+    updateS3Music();
   };
 
   // ---- editable text (saved in this browser only) ----
@@ -1688,6 +2306,10 @@
     document.getElementById("bot-overlay").classList.add("hidden");
     gameId++;
     stopThinking();
+    if (reviewTimer) { clearTimeout(reviewTimer); reviewTimer = null; }
+    closeReview();
+    moveRecords = [];
+    gameResult = null;
     flipped = false;
     document.querySelector(".board-col").classList.remove("flipped");
     board = freshBoard();
@@ -1699,8 +2321,13 @@
 
     if (m === "bot") {
       bot = botKey ? BOTS.filter(function (b) { return b.key === botKey; })[0] : BOTS[Math.floor(Math.random() * BOTS.length)]; // chosen or random
-      // // season 2: Kahoot/Blooket theme when a Season 2 bot is on the board
-      document.body.classList.toggle("s2", !!bot && bot.season === 2);
+      // Season themes are mutually exclusive.
+      applySeasonTheme(bot ? (bot.season || 1) : 1);
+      if (bot && bot.season === 3) {
+        activeEvents = [];
+        updateEventUI();
+        document.getElementById("event-overlay").classList.add("hidden");
+      }
       flipped = false;
       // bot takes the top (black) seat
       var topName = document.getElementById("top-name");
@@ -1711,7 +2338,7 @@
       topRating.textContent = "(" + bot.elo + ")";
       topRating.dataset.locked = "1";
       topFlag.textContent = bot.flag;
-      document.getElementById("panel-mode").textContent = "Online Chess";
+      document.getElementById("panel-mode").textContent = bot.season === 3 ? "S3 · Larpers never play" : "Online Chess";
       document.querySelector(".panel").classList.toggle("boss-mode", !!bot.boss);
       setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
       refreshAvatars();
@@ -1719,10 +2346,11 @@
       setTimeout(function () {
         if (greetId !== gameId || moves.length) return;
         setBubble(bot.taunts[Math.floor(Math.random() * bot.taunts.length)]);
+        playBotVoice(bot);
       }, 2500);
     } else {
       bot = null;
-      document.body.classList.remove("s2");
+      applySeasonTheme(0);
       document.querySelector(".panel").classList.remove("boss-mode");
       document.getElementById("top-name").dataset.locked = "";
       document.getElementById("top-rating").dataset.locked = "";
@@ -1734,6 +2362,7 @@
       refreshAvatars();
     }
     render();
+    updateS3Music();
   }
 
   refreshAvatars();
