@@ -1,0 +1,1666 @@
+/* === style_s3.css — Chesslarp Season 3: Larpers never play ===
+   Early-1990s pixel-western: hard colour stops, square edges, chunky shadows.
+   All component rules are scoped to body.s3 so Seasons 1 and 2 stay intact. */
+
+body.s3 {
+  /* A deliberately small desert / CRT palette. */
+  --s3-ink: #21132b;
+  --s3-night: #2b1828;
+  --s3-plum: #4b2138;
+  --s3-wine: #6f2d46;
+  --s3-red: #a83c3c;
+  --s3-rust: #d56a3a;
+  --s3-orange: #f39a45;
+  --s3-gold: #ffd166;
+  --s3-sand: #e8b86d;
+  --s3-light: #ffe6a3;
+  --s3-panel: #2b1828;
+  --s3-panel-2: #3b2130;
+  --s3-text: #ffe6a3;
+  --s3-muted: #c98d5a;
+  --s3-boss: #7f1d2d;
+  --s3-boss-dark: #4a101c;
+  --s3-title: "Chesslarp Season 3: Larpers never play";
+
+  /* Also replace the Season 1 variables used by any base rules. */
+  --panel: var(--s3-panel);
+  --panel-2: var(--s3-panel-2);
+  --text: var(--s3-text);
+  --muted: var(--s3-muted);
+  --btn: var(--s3-wine);
+  --btn-hover: var(--s3-rust);
+  --hl: rgba(255, 209, 102, 0.52);
+  --sel: rgba(243, 154, 69, 0.68);
+  --coord-light: #ffe6a3;
+  --coord-dark: #6f2d46;
+  --spring: steps(2, end);
+  --smooth: steps(4, end);
+  --board: max(280px, min(calc(100vh - 120px), calc(100vw - 460px)));
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--s3-text);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  image-rendering: pixelated;
+  background-color: var(--s3-wine);
+  background-image: linear-gradient(
+    180deg,
+    #21132b 0%, #21132b 14%,
+    #3b1f3a 14%, #3b1f3a 28%,
+    #6f2d46 28%, #6f2d46 40%,
+    #a83c3c 40%, #a83c3c 50%,
+    #d56a3a 50%, #d56a3a 60%,
+    #f39a45 60%, #f39a45 68%,
+    #c97b4a 68%, #c97b4a 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Blocky sun, mesa silhouettes, and banded desert floor: gradients only. */
+body.s3::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 43%, var(--s3-gold) 43% 57%, transparent 57%) center 12vh / 160px 64px no-repeat,
+    linear-gradient(0deg, transparent 0 28%, var(--s3-gold) 28% 72%, transparent 72%) center 12vh / 64px 160px no-repeat,
+    linear-gradient(90deg,
+      transparent 0 5%, var(--s3-plum) 5% 15%,
+      transparent 15% 23%, var(--s3-plum) 23% 38%,
+      transparent 38% 52%, var(--s3-plum) 52% 67%,
+      transparent 67% 81%, var(--s3-plum) 81% 94%, transparent 94%
+    ) left 58% / 520px 120px repeat-x,
+    linear-gradient(180deg,
+      transparent 0 70%,
+      var(--s3-rust) 70% 72%,
+      var(--s3-sand) 72% 76%,
+      var(--s3-rust) 76% 78%,
+      var(--s3-sand) 78% 100%
+    ) left top / 100% 100% no-repeat;
+}
+
+/* Subtle hard-stop scanlines, rather than a modern blur or glass effect. */
+body.s3::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background:
+    repeating-linear-gradient(0deg, rgba(33, 19, 43, 0.28) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, rgba(255, 230, 163, 0.08) 0 2px, transparent 2px 4px);
+}
+
+body.s3 img,
+body.s3 .board,
+body.s3 .piece {
+  image-rendering: pixelated;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+body.s3 .layout {
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+}
+
+body.s3 .side-col {
+  width: 392px;
+  gap: 10px;
+}
+
+/* ---------- players and board ---------- */
+body.s3 .player {
+  height: 46px;
+  gap: 8px;
+  color: var(--s3-light);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 2px 2px 0 var(--s3-ink);
+}
+
+body.s3 .avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  object-fit: cover;
+  background: var(--s3-rust);
+  border: 3px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--s3-ink);
+  transition: box-shadow 0.12s steps(2, end), transform 0.12s steps(2, end);
+}
+
+body.s3 .avatar:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--s3-ink);
+}
+
+body.s3 .pname {
+  color: var(--s3-light);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: color 0.12s steps(2, end);
+}
+
+body.s3 .pname:hover {
+  color: var(--s3-gold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+body.s3 .prating {
+  margin-left: -4px;
+  color: var(--s3-sand);
+  font-size: 12px;
+}
+
+body.s3 .flag {
+  font-size: 14px;
+  text-shadow: none;
+}
+
+body.s3 .board-wrap {
+  width: var(--board);
+  height: var(--board);
+  overflow: hidden;
+  background: var(--s3-ink);
+  border: 5px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--s3-ink), 12px 12px 0 var(--s3-rust);
+}
+
+body.s3 .board {
+  background-image: url("assets/pieces/board_s3.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+body.s3 .sq {
+  transition: background-color 0.12s steps(2, end);
+}
+
+body.s3 .sq.last {
+  background: rgba(255, 209, 102, 0.52);
+  animation: s3Highlight 0.24s steps(2, end);
+}
+
+body.s3 .sq.selected {
+  background: rgba(243, 154, 69, 0.68);
+  box-shadow: inset 0 0 0 3px var(--s3-light);
+  animation: s3Select 0.16s steps(2, end);
+}
+
+body.s3 .sq.check {
+  background: rgba(168, 60, 60, 0.86);
+  box-shadow: inset 0 0 0 3px var(--s3-gold);
+  animation: s3Check 0.8s steps(2, end) infinite;
+}
+
+/* Square legal-move markers fit the pixel board better than soft circles. */
+body.s3 .dot::after {
+  left: 37%;
+  top: 37%;
+  width: 26%;
+  height: 26%;
+  background: var(--s3-ink);
+  border: 2px solid var(--s3-light);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--s3-rust);
+  animation: s3Dot 1.2s steps(2, end) infinite;
+}
+
+body.s3 .ring::after {
+  inset: 9%;
+  background: transparent;
+  border: 3px solid var(--s3-ink);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--s3-light);
+  animation: s3Ring 1.2s steps(2, end) infinite;
+}
+
+body.s3 .coord {
+  font-family: inherit;
+  font-size: calc(var(--board) / 50);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 1px 1px 0 rgba(33, 19, 43, 0.45);
+}
+
+body.s3 .coord.on-light { color: var(--s3-wine); }
+body.s3 .coord.on-dark { color: var(--s3-light); }
+
+/* Pieces move in visible steps and never smoothly scale on hover. */
+body.s3 .piece {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  cursor: grab;
+  transition:
+    left 0.18s steps(4, end),
+    top 0.18s steps(4, end),
+    transform 0.12s steps(2, end),
+    filter 0.12s steps(2, end);
+}
+
+body.s3 .piece:hover {
+  transform: none;
+  filter: drop-shadow(4px 4px 0 var(--s3-ink));
+}
+
+body.s3 .piece.dragging {
+  z-index: 10;
+  cursor: grabbing;
+  transform: translateY(-6%);
+  filter: drop-shadow(6px 6px 0 var(--s3-ink));
+  transition: transform 0.12s steps(2, end), filter 0.12s steps(2, end);
+}
+
+body.s3 .piece.unicorn {
+  filter: drop-shadow(4px 4px 0 var(--s3-gold));
+}
+
+body.s3 .piece.unicorn:hover {
+  transform: none;
+  filter: drop-shadow(4px 4px 0 var(--s3-gold));
+}
+
+/* ---------- logo and main panel ---------- */
+body.s3 .about-header {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+body.s3 .logo {
+  height: 36px;
+  width: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 var(--s3-ink));
+  transition: filter 0.12s steps(2, end);
+}
+
+body.s3 .logo:hover,
+body.s3 .logo-link:hover {
+  transform: none;
+  filter: drop-shadow(3px 3px 0 var(--s3-rust));
+}
+
+body.s3 .panel {
+  height: calc(var(--board) + 46px);
+  overflow: hidden;
+  color: var(--s3-text);
+  background: var(--s3-panel);
+  border: 4px solid var(--s3-rust);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--s3-ink);
+  transition: border-color 0.12s steps(2, end), box-shadow 0.12s steps(2, end);
+}
+
+body.s3 .panel-header {
+  min-height: 48px;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px 8px;
+  color: var(--s3-gold);
+  background: var(--s3-wine);
+  border-bottom: 4px solid var(--s3-gold);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--s3-ink);
+}
+
+body.s3 .panel-header #panel-mode {
+  overflow-wrap: anywhere;
+}
+
+body.s3 .season-badge,
+body.s3 .season-banner {
+  display: inline-block;
+  padding: 3px 7px;
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  border: 2px solid var(--s3-light);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+body.s3 .season-banner {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+body.s3 .bot-area {
+  min-height: 130px;
+  flex: 0 0 auto;
+  gap: 12px;
+  padding: 22px 14px;
+  background: var(--s3-panel-2);
+}
+
+body.s3 .bot-avatar {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  object-fit: cover;
+  background: var(--s3-rust);
+  border: 4px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--s3-ink);
+  image-rendering: pixelated;
+  transition: transform 0.12s steps(2, end), box-shadow 0.12s steps(2, end);
+}
+
+body.s3 .bot-avatar:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--s3-ink);
+}
+
+body.s3 .bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px;
+  color: var(--s3-ink);
+  background: var(--s3-light);
+  border: 3px solid var(--s3-ink);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--s3-red);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  transform-origin: left center;
+  animation: s3BubbleIn 0.24s steps(3, end);
+  transition: transform 0.12s steps(2, end), box-shadow 0.12s steps(2, end);
+}
+
+body.s3 .bubble:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--s3-red);
+}
+
+body.s3 .bubble:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--s3-red);
+}
+
+body.s3 .bubble::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 22px;
+  width: 8px;
+  height: 8px;
+  background: var(--s3-light);
+  border: 0;
+  box-shadow: -3px 3px 0 var(--s3-ink);
+}
+
+body.s3 .opening {
+  padding: 9px 12px;
+  color: var(--s3-gold);
+  background: var(--s3-night);
+  border-top: 3px solid var(--s3-wine);
+  border-bottom: 3px solid var(--s3-wine);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 0.12s steps(2, end), background-color 0.12s steps(2, end);
+}
+
+body.s3 .opening:hover {
+  color: var(--s3-light);
+  background: var(--s3-wine);
+}
+
+/* ---------- move list ---------- */
+body.s3 .moves {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  color: var(--s3-text);
+  background: var(--s3-ink);
+  font-family: inherit;
+  font-size: 13px;
+  scroll-behavior: auto;
+  scrollbar-color: var(--s3-rust) var(--s3-night);
+  scrollbar-width: thin;
+}
+
+body.s3 .move-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr;
+  align-items: center;
+  min-height: 28px;
+  height: auto;
+  border-bottom: 1px solid var(--s3-plum);
+  animation: s3MoveIn 0.18s steps(2, end);
+}
+
+body.s3 .move-num {
+  padding-left: 6px;
+  color: var(--s3-muted);
+  font-size: 12px;
+}
+
+body.s3 .mv {
+  width: fit-content;
+  min-width: 40px;
+  padding: 2px 6px;
+  color: var(--s3-light);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.12s steps(2, end), background-color 0.12s steps(2, end), border-color 0.12s steps(2, end);
+}
+
+body.s3 .mv:hover {
+  color: var(--s3-gold);
+  background: var(--s3-wine);
+  border-color: var(--s3-rust);
+  transform: none;
+}
+
+body.s3 .mv.current {
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  border-color: var(--s3-light);
+  box-shadow: 3px 3px 0 var(--s3-rust);
+  animation: none;
+}
+
+/* Pixel scrollbars for every scrollable Season 3 region. */
+body.s3 .moves::-webkit-scrollbar,
+body.s3 #review-moves::-webkit-scrollbar,
+body.s3 .bot-roster::-webkit-scrollbar,
+body.s3 .modal::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+body.s3 .moves::-webkit-scrollbar-track,
+body.s3 #review-moves::-webkit-scrollbar-track,
+body.s3 .bot-roster::-webkit-scrollbar-track,
+body.s3 .modal::-webkit-scrollbar-track {
+  background: var(--s3-night);
+  border-left: 2px solid var(--s3-ink);
+}
+
+body.s3 .moves::-webkit-scrollbar-thumb,
+body.s3 #review-moves::-webkit-scrollbar-thumb,
+body.s3 .bot-roster::-webkit-scrollbar-thumb,
+body.s3 .modal::-webkit-scrollbar-thumb {
+  background: var(--s3-rust);
+  border: 2px solid var(--s3-ink);
+  border-radius: 0;
+}
+
+/* ---------- chunky controls ---------- */
+body.s3 button {
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--s3-light);
+  background: var(--s3-wine);
+  border: 3px solid var(--s3-rust);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 var(--s3-ink);
+  cursor: pointer;
+  transition:
+    color 0.12s steps(2, end),
+    background-color 0.12s steps(2, end),
+    border-color 0.12s steps(2, end),
+    transform 0.12s steps(2, end),
+    box-shadow 0.12s steps(2, end);
+}
+
+body.s3 button:hover {
+  color: var(--s3-light);
+  background: var(--s3-rust);
+  border-color: var(--s3-gold);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--s3-ink);
+}
+
+body.s3 button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--s3-ink);
+}
+
+body.s3 button:focus-visible {
+  outline: 3px solid var(--s3-gold);
+  outline-offset: 3px;
+}
+
+body.s3 button:disabled {
+  color: var(--s3-muted);
+  background: var(--s3-plum);
+  border-color: var(--s3-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 3px 3px 0 var(--s3-ink);
+}
+
+body.s3 .controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px 6px;
+}
+
+body.s3 .controls button {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 4px;
+}
+
+/* Six columns keep flip/sound/settings/bot/mode/review on one row. */
+body.s3 .controls-small {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  padding: 5px 14px 14px;
+}
+
+body.s3 .controls-small button {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 34px;
+  padding: 2px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body.s3 #btn-review {
+  color: var(--s3-gold);
+  border-color: var(--s3-gold);
+  font-size: 11px;
+}
+
+body.s3 #btn-review:hover {
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  text-shadow: none;
+}
+
+/* ---------- overlays, settings, and bot roster ---------- */
+body.s3 .overlay {
+  background: rgba(33, 19, 43, 0.9);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.s3 .modal {
+  max-width: min(480px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 24px;
+  overflow-y: auto;
+  color: var(--s3-text);
+  background: var(--s3-panel);
+  border: 4px solid var(--s3-rust);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 var(--s3-ink);
+  font-family: inherit;
+  text-align: center;
+  animation: s3ModalIn 0.24s steps(3, end);
+  scrollbar-color: var(--s3-rust) var(--s3-night);
+  scrollbar-width: thin;
+}
+
+body.s3 .modal.wide {
+  max-width: min(640px, calc(100vw - 24px));
+}
+
+body.s3 .modal h2 {
+  margin: 0 0 8px;
+  color: var(--s3-gold);
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--s3-ink);
+}
+
+body.s3 .modal p {
+  color: var(--s3-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+body.s3 .modal .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+body.s3 .modal .choices button {
+  min-width: 90px;
+  min-height: 46px;
+  height: auto;
+  padding: 9px 13px;
+  color: var(--s3-light);
+  background: var(--s3-wine);
+  border: 3px solid var(--s3-rust);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+body.s3 .modal .choices button small {
+  color: inherit;
+  font-family: inherit;
+}
+
+body.s3 .modal .choices button.active {
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  border-color: var(--s3-light);
+  box-shadow: 4px 4px 0 var(--s3-red);
+  text-shadow: none;
+}
+
+body.s3 .settings-label {
+  margin: 14px 0 8px;
+  color: var(--s3-gold);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.s3 .settings-hint {
+  margin-top: 14px !important;
+  color: var(--s3-muted) !important;
+  font-family: inherit;
+  font-size: 11px !important;
+}
+
+body.s3 .season-highlights {
+  color: var(--s3-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+body.s3 .trailer-box {
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  color: var(--s3-text);
+  background: var(--s3-panel-2);
+  border: 2px solid var(--s3-wine);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+body.s3 .trailer-link {
+  color: var(--s3-gold);
+  font-family: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.s3 .season-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+body.s3 .season-tab {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 10px;
+  color: var(--s3-sand);
+  background: var(--s3-panel-2);
+  border: 3px solid var(--s3-wine);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  white-space: normal;
+  text-transform: uppercase;
+}
+
+body.s3 .season-tab:hover {
+  color: var(--s3-light);
+  background: var(--s3-wine);
+  border-color: var(--s3-rust);
+  transform: translate(-2px, -2px);
+}
+
+body.s3 .bot-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 46vh;
+  margin-bottom: 16px;
+  padding: 4px;
+  overflow-y: auto;
+  text-align: left;
+  scrollbar-color: var(--s3-rust) var(--s3-night);
+  scrollbar-width: thin;
+}
+
+body.s3 .bot-card {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 8px;
+  color: var(--s3-text);
+  background: var(--s3-panel-2);
+  border: 3px solid var(--s3-wine);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--s3-ink);
+  cursor: pointer;
+  transition: transform 0.12s steps(2, end), border-color 0.12s steps(2, end), box-shadow 0.12s steps(2, end);
+}
+
+body.s3 .bot-card:hover {
+  border-color: var(--s3-gold);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--s3-ink);
+}
+
+body.s3 .bot-card.current {
+  border-color: var(--s3-gold);
+  box-shadow: 4px 4px 0 var(--s3-rust);
+}
+
+body.s3 .bot-card.boss {
+  background: #3b1520;
+  border-color: var(--s3-gold);
+  box-shadow: 4px 4px 0 var(--s3-boss-dark);
+}
+
+body.s3 .bot-card.boss:hover {
+  border-color: var(--s3-light);
+  box-shadow: 6px 6px 0 var(--s3-boss);
+}
+
+body.s3 .bot-card img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: cover;
+  background: var(--s3-rust);
+  border: 3px solid var(--s3-rust);
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+body.s3 .bot-card.boss img,
+body.s3 .bot-card.current img {
+  border-color: var(--s3-gold);
+}
+
+body.s3 .bot-card .bot-info {
+  min-width: 0;
+}
+
+body.s3 .bot-card .bot-name {
+  overflow: hidden;
+  color: var(--s3-light);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.s3 .bot-card .bot-elo {
+  color: var(--s3-muted);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+body.s3 .bot-card.boss .bot-name {
+  color: var(--s3-gold);
+}
+
+body.s3 .bot-card.boss .bot-elo {
+  color: var(--s3-sand);
+}
+
+/* Boss mode is a dark-red wanted poster with gold trim. */
+body.s3 .panel.boss-mode {
+  background: #2b131d;
+  border-color: var(--s3-gold);
+  box-shadow: 8px 8px 0 var(--s3-boss-dark), 12px 12px 0 var(--s3-ink);
+}
+
+body.s3 .panel.boss-mode .panel-header {
+  color: var(--s3-gold);
+  background: var(--s3-boss);
+  border-bottom-color: var(--s3-gold);
+}
+
+body.s3 .panel.boss-mode .bot-avatar {
+  border-color: var(--s3-gold);
+  box-shadow: 5px 5px 0 var(--s3-boss-dark);
+  animation: s3BossPulse 1.2s steps(2, end) infinite;
+}
+
+body.s3 .panel.boss-mode .bubble {
+  border-color: var(--s3-gold);
+  box-shadow: 5px 5px 0 var(--s3-boss);
+}
+
+/* ---------- random event banner and reveal ---------- */
+body.s3 #event-banner {
+  display: none;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: var(--board);
+  margin: 0 auto 8px;
+  padding: 9px 12px;
+  color: var(--s3-light);
+  background: var(--s3-boss);
+  border: 3px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+body.s3 #event-banner.on {
+  display: block;
+  animation: s3BannerIn 0.24s steps(3, end);
+}
+
+body.s3 #event-banner b {
+  color: var(--s3-gold);
+  text-shadow: 1px 1px 0 var(--s3-ink);
+}
+
+body.s3 #event-overlay .event-card {
+  margin: 10px 0;
+  padding: 12px 14px;
+  color: var(--s3-light);
+  background: var(--s3-panel-2);
+  border: 3px solid var(--s3-rust);
+  border-left: 8px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--s3-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: uppercase;
+  animation: s3BannerIn 0.24s steps(3, end) backwards;
+}
+
+body.s3 #event-overlay .event-card:nth-child(2) { animation-delay: 0.08s; }
+body.s3 #event-overlay .event-card:nth-child(3) { animation-delay: 0.16s; }
+body.s3 #event-overlay .event-card:nth-child(4) { animation-delay: 0.24s; }
+
+/* ---------- Season 3 review: a pixel coach terminal ---------- */
+body.s3 #review-overlay {
+  padding: 16px;
+  background: rgba(14, 9, 18, 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.s3 #review-overlay.hidden {
+  display: none;
+}
+
+body.s3 #review-overlay .review-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(560px, 100%);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  padding: 20px;
+  overflow-y: auto;
+  color: var(--s3-text);
+  background: #1d1424;
+  border: 4px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 #0e0912, inset 0 0 0 3px var(--s3-wine);
+  font-family: inherit;
+  text-align: left;
+  animation: s3ModalIn 0.24s steps(3, end);
+  scrollbar-color: var(--s3-rust) var(--s3-night);
+  scrollbar-width: thin;
+}
+
+body.s3 #review-overlay .review-modal h2 {
+  margin: 0;
+  color: var(--s3-gold);
+  font-size: 20px;
+  text-align: left;
+}
+
+body.s3 #review-avatar {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  object-fit: cover;
+  background: var(--s3-rust);
+  border: 4px solid var(--s3-gold);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--s3-rust);
+  image-rendering: pixelated;
+}
+
+body.s3 #review-status {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  color: var(--s3-light);
+  background: var(--s3-panel-2);
+  border: 2px solid var(--s3-wine);
+  border-left: 6px solid var(--s3-gold);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body.s3 #review-moves {
+  flex: 1 1 180px;
+  min-height: 120px;
+  max-height: min(42vh, 320px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--s3-text);
+  background: #120d18;
+  border: 3px solid var(--s3-wine);
+  border-radius: 0;
+  box-shadow: inset 4px 4px 0 #0b0810;
+  font-family: inherit;
+  scroll-behavior: auto;
+  scrollbar-color: var(--s3-gold) var(--s3-night);
+  scrollbar-width: thin;
+}
+
+body.s3 .review-move {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  height: auto;
+  margin: 0 0 4px;
+  padding: 4px 6px;
+  color: var(--s3-muted);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: color 0.12s steps(2, end), background-color 0.12s steps(2, end), border-color 0.12s steps(2, end);
+}
+
+body.s3 .review-move:hover {
+  color: var(--s3-light);
+  background: var(--s3-panel-2);
+  border-color: var(--s3-rust);
+  transform: none;
+  box-shadow: none;
+}
+
+body.s3 .review-move:active {
+  transform: none;
+  box-shadow: inset 4px 0 0 var(--s3-gold);
+}
+
+body.s3 .review-move.active {
+  color: var(--s3-light);
+  background: var(--s3-wine);
+  border-color: var(--s3-gold);
+  box-shadow: inset 5px 0 0 var(--s3-gold), 3px 3px 0 #0e0912;
+}
+
+body.s3 .review-move.voiced {
+  color: var(--s3-gold);
+  border-left-color: var(--s3-orange);
+}
+
+body.s3 .review-move.skipped {
+  color: #8f5b62;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.68;
+}
+
+body.s3 .review-move.active.voiced {
+  color: var(--s3-light);
+}
+
+body.s3 #review-current {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  color: var(--s3-gold);
+  background: var(--s3-panel-2);
+  border: 2px solid var(--s3-rust);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Supports a native progress element, a track with a child fill, or a fill div. */
+body.s3 #review-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 18px;
+  min-height: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--s3-gold);
+  background: #120d18;
+  border: 3px solid var(--s3-rust);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #0e0912;
+}
+
+body.s3 #review-progress::-webkit-progress-bar {
+  background: #120d18;
+  border-radius: 0;
+}
+
+body.s3 #review-progress::-webkit-progress-value {
+  background: var(--s3-gold);
+  border-radius: 0;
+  transition: width 0.2s steps(4, end);
+}
+
+body.s3 #review-progress::-moz-progress-bar {
+  background: var(--s3-gold);
+  border-radius: 0;
+  transition: width 0.2s steps(4, end);
+}
+
+body.s3 #review-progress > * {
+  display: block;
+  height: 100%;
+  background: var(--s3-gold);
+  border-radius: 0;
+  transition: width 0.2s steps(4, end);
+}
+
+body.s3 #review-overlay .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+body.s3 #review-replay,
+body.s3 #review-close {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  padding: 9px 14px;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+body.s3 #review-replay {
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  border-color: var(--s3-light);
+  box-shadow: 4px 4px 0 var(--s3-red);
+  text-shadow: none;
+}
+
+body.s3 #review-replay:hover {
+  color: var(--s3-ink);
+  background: var(--s3-light);
+  border-color: var(--s3-gold);
+  box-shadow: 6px 6px 0 var(--s3-red);
+}
+
+body.s3 #review-close {
+  color: var(--s3-light);
+  background: var(--s3-wine);
+  border-color: var(--s3-rust);
+}
+
+/* Long season names wrap instead of spilling out of the original 44px tabs. */
+.season-tabs .season-tab {
+  height: auto;
+  min-height: 48px;
+  padding: 8px 10px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* The active Season 3 tab is intentionally available outside body.s3 too. */
+.season-tab.active-s3 {
+  color: #21132b;
+  background: #ffd166;
+  border: 3px solid #ffe6a3;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #a83c3c;
+  font-family: "Courier New", Courier, monospace;
+  text-shadow: none;
+}
+
+.season-tab.active-s3:hover {
+  color: #21132b;
+  background: #ffe6a3;
+  border-color: #ffd166;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #a83c3c;
+}
+
+.season-tab.active-s3:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #a83c3c;
+}
+
+body.s3 .season-tab.active-s3 {
+  color: var(--s3-ink);
+  background: var(--s3-gold);
+  border-color: var(--s3-light);
+  box-shadow: 4px 4px 0 var(--s3-red);
+  text-shadow: none;
+}
+
+body.s3 .season-tab.active-s3:hover {
+  color: var(--s3-ink);
+  background: var(--s3-light);
+  border-color: var(--s3-gold);
+  box-shadow: 6px 6px 0 var(--s3-red);
+}
+
+/* ---------- stepped animation keyframes ---------- */
+@keyframes s3Highlight {
+  0% { background: rgba(255, 230, 163, 0.9); }
+  100% { background: rgba(255, 209, 102, 0.52); }
+}
+
+@keyframes s3Select {
+  0% { box-shadow: inset 0 0 0 6px var(--s3-gold); }
+  100% { box-shadow: inset 0 0 0 3px var(--s3-light); }
+}
+
+@keyframes s3Check {
+  0%, 100% { background: rgba(168, 60, 60, 0.68); }
+  50% { background: rgba(168, 60, 60, 0.96); }
+}
+
+@keyframes s3Dot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.72); }
+}
+
+@keyframes s3Ring {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.82); }
+}
+
+@keyframes s3BubbleIn {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes s3MoveIn {
+  0% { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes s3ModalIn {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes s3BannerIn {
+  0% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes s3BossPulse {
+  0%, 100% { box-shadow: 5px 5px 0 var(--s3-boss-dark); }
+  50% { box-shadow: 5px 5px 0 var(--s3-rust), 8px 8px 0 var(--s3-ink); }
+}
+
+/* ---------- responsive layout ---------- */
+@media (max-width: 860px) {
+  body.s3 {
+    --board: min(calc(100vw - 24px), 680px);
+  }
+
+  body.s3 .layout {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  body.s3 .board-col,
+  body.s3 .side-col {
+    width: var(--board);
+    max-width: 100%;
+  }
+
+  body.s3 .panel {
+    height: 420px;
+  }
+
+  body.s3 .logo {
+    height: 32px;
+  }
+
+  body.s3 #event-banner {
+    flex: none;
+    max-width: var(--board);
+  }
+
+  body.s3 .controls-small {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px 10px 12px;
+  }
+
+  body.s3 .controls-small button {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 2px;
+    font-size: 12px;
+  }
+
+  body.s3 #review-overlay {
+    padding: 12px;
+  }
+
+  body.s3 #review-overlay .review-modal {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+}
+
+@media (max-width: 420px) {
+  body.s3 {
+    --board: calc(100vw - 16px);
+    font-size: 12px;
+  }
+
+  body.s3 .layout {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  body.s3 .player {
+    height: 40px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  body.s3 .avatar {
+    width: 34px;
+    height: 34px;
+    border-width: 3px;
+    box-shadow: 3px 3px 0 var(--s3-ink);
+  }
+
+  body.s3 .prating {
+    font-size: 10px;
+  }
+
+  body.s3 .board-wrap {
+    border-width: 4px;
+    box-shadow: 5px 5px 0 var(--s3-ink), 8px 8px 0 var(--s3-rust);
+  }
+
+  body.s3 .panel {
+    height: 400px;
+    border-width: 3px;
+    box-shadow: 5px 5px 0 var(--s3-ink);
+  }
+
+  body.s3 .panel-header {
+    min-height: 42px;
+    gap: 5px;
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+
+  body.s3 .season-badge,
+  body.s3 .season-banner {
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+
+  body.s3 .bot-area {
+    min-height: 108px;
+    gap: 9px;
+    padding: 14px 10px;
+  }
+
+  body.s3 .bot-avatar {
+    width: 52px;
+    height: 52px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 var(--s3-ink);
+  }
+
+  body.s3 .bubble {
+    padding: 10px;
+    font-size: 12px;
+    box-shadow: 4px 4px 0 var(--s3-red);
+  }
+
+  body.s3 .opening {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  body.s3 .moves {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  body.s3 .move-row {
+    grid-template-columns: 30px 1fr 1fr;
+    min-height: 26px;
+  }
+
+  body.s3 .mv {
+    min-width: 34px;
+    padding: 2px 4px;
+    font-size: 12px;
+  }
+
+  body.s3 .controls {
+    gap: 6px;
+    padding: 8px 10px 4px;
+  }
+
+  body.s3 .controls button {
+    height: 40px;
+    font-size: 17px;
+  }
+
+  body.s3 .controls-small {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 8px 10px;
+  }
+
+  body.s3 .controls-small button {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 1px;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 var(--s3-ink);
+    font-size: 10px !important;
+    letter-spacing: 0;
+  }
+
+  body.s3 #btn-review {
+    font-size: 9px !important;
+  }
+
+  body.s3 .modal {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 18px 12px;
+    border-width: 3px;
+    box-shadow: 6px 6px 0 var(--s3-ink);
+  }
+
+  body.s3 .modal.wide {
+    max-width: calc(100vw - 16px);
+  }
+
+  body.s3 .modal h2 {
+    font-size: 18px;
+  }
+
+  body.s3 .modal .choices {
+    gap: 8px;
+  }
+
+  body.s3 .modal .choices button {
+    min-width: 0;
+    flex: 1 1 120px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  body.s3 .bot-roster {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  body.s3 .season-tabs {
+    gap: 6px;
+  }
+
+  body.s3 .season-tab {
+    flex-basis: 100%;
+    min-height: 38px;
+    padding: 7px;
+    font-size: 11px;
+  }
+
+  body.s3 #event-banner {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  body.s3 #event-overlay .event-card {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  body.s3 #review-overlay {
+    padding: 8px;
+  }
+
+  body.s3 #review-overlay .review-modal {
+    gap: 9px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 14px 10px;
+    border-width: 3px;
+    box-shadow: 6px 6px 0 #0e0912, inset 0 0 0 2px var(--s3-wine);
+  }
+
+  body.s3 #review-overlay .review-modal h2 {
+    font-size: 16px;
+  }
+
+  body.s3 #review-avatar {
+    width: 56px;
+    height: 56px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 var(--s3-rust);
+  }
+
+  body.s3 #review-status {
+    min-height: 38px;
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  body.s3 #review-moves {
+    flex-basis: 140px;
+    min-height: 100px;
+    max-height: 38vh;
+    padding: 4px;
+  }
+
+  body.s3 .review-move {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    min-height: 28px;
+    padding: 3px 4px;
+    font-size: 11px;
+  }
+
+  body.s3 #review-current {
+    min-height: 32px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  body.s3 #review-progress {
+    height: 16px;
+    min-height: 16px;
+    border-width: 2px;
+  }
+
+  body.s3 #review-overlay .choices {
+    gap: 8px;
+  }
+
+  body.s3 #review-replay,
+  body.s3 #review-close {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px 4px;
+    font-size: 10px;
+  }
+}
+
+/* Basic coach layout in Seasons 1/2; body.s3 above supplies the pixel skin. */
+#review-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 3px solid currentColor;
+}
+#review-status, #review-current { margin: 10px 0; }
+#review-progress {
+  width: 100%;
+  height: 14px;
+  margin: 10px 0;
+  overflow: hidden;
+  background: rgba(127, 127, 127, 0.25);
+  border: 2px solid currentColor;
+}
+#review-progress-bar { height: 100%; background: currentColor; transition: width 0.2s steps(4, end); }
+#review-moves {
+  max-height: 42vh;
+  min-height: 100px;
+  margin: 10px 0 16px;
+  overflow-y: auto;
+  text-align: left;
+  border: 2px solid rgba(127, 127, 127, 0.35);
+}
+#review-overlay .review-move {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 9px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+  font-size: 13px;
+}
+#review-overlay .review-move.active { outline: 3px solid currentColor; outline-offset: -3px; }
+#review-overlay .review-move.skipped { opacity: 0.55; }
+#review-overlay .review-comment { text-align: right; font-size: 11px; }
+#review-overlay .choices { margin-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.s3 *,
+  body.s3 *::before,
+  body.s3 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
