@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="pawn_larp.png">
+</head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChessLarp App</title>
+
+  <style>
+    /* ---------- Base ---------- */
+    :root {
+      --bg: #302e2b;
+      --panel: #262522;
+      --border: #3c3a36;
+      --text: #f0f0f0;
+      --muted: #989795;
+      --green: #81b64c;
+      --purple: #9b30ff;
+      --purple-light: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    a { color: inherit; text-decoration: none; }
+
+    h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5rem; }
+    h1 { font-size: 2.5rem; font-weight: 900; }
+    h2 { font-size: 2rem; font-weight: 900; }
+    h3 { font-size: 1.1rem; font-weight: 800; }
+
+    p { margin: 0 0 1rem; color: #d4d3d1; }
+
+    section { padding: 4rem 1.25rem; border-bottom: 1px solid var(--border); }
+
+    /* Center content and cap its width */
+    .container { max-width: 72rem; margin: 0 auto; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn:active { transform: translateY(3px); }
+
+    .btn-green  { background: var(--green); color: #fff; box-shadow: 0 4px 0 #45753c; }
+    .btn-purple { background: var(--purple-light); color: #fff; box-shadow: 0 4px 0 #581c87; }
+    .btn-dark   { background: #45433f; color: var(--text); box-shadow: 0 4px 0 #1f1e1b; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    @media (min-width: 64rem) {
+      .hero { grid-template-columns: 7fr 5fr; }
+    }
+
+    .hero-box {
+      background: var(--panel);
+      border-radius: 1rem;
+      padding: 0.6rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(168, 85, 247, 0.3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--purple), #c026d3);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .hero-stats { display: flex; gap: 2rem; margin: 1.5rem 0; }
+    .hero-stats b { display: block; font-size: 1.3rem; font-weight: 900; }
+    .hero-stats span { color: var(--muted); font-size: 0.85rem; }
+
+    .hero-actions { display: flex; flex-direction: column; gap: 0.8rem; max-width: 22rem; }
+    .btn .sub { display: block; font-size: 0.7rem; font-weight: 600; opacity: 0.85; }
+
+    /* ---------- Card grids (rules, events, bots) ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 40rem) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 64rem) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: none;
+      border: none;
+      border-radius: 0;
+      padding: 0 0 1rem;
+    }
+    .card p { margin: 0 0 0.5rem; font-size: 0.9rem; }
+    .card b { color: #fff; }
+
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.5rem;
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .icon-purple { background: rgba(155, 48, 255, 0.15); border: 1px solid rgba(155, 48, 255, 0.3); }
+    .icon-green  { background: rgba(129, 182, 76, 0.15); border: 1px solid rgba(129, 182, 76, 0.3); }
+    .icon-red    { background: rgba(239, 68, 68, 0.15);  border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* ---------- Season tabs ---------- */
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .tab {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #d4d3d1;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab.active-green  { background: var(--green);  color: #fff; border-color: transparent; }
+    .tab.active-purple { background: var(--purple); color: #fff; border-color: transparent; }
+
+    .bot-card.boss { border-color: rgba(239, 68, 68, 0.4); }
+
+    .bot-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .bot-avatar {
+      display: none;
+    }
+    .bot-avatar.boss { display: none; }
+    .bot-elo { color: var(--green); font-size: 0.75rem; font-weight: 700; }
+    .bot-tag { color: var(--purple-light); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .bot-quote {
+      font-size: 0.8rem;
+      font-style: italic;
+      background: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      color: var(--muted);
+    }
+    .boss-label { color: #fca5a5; font-size: 0.65rem; font-weight: 900; }
+
+    /* ---------- Download box ---------- */
+    .download-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .download-actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer nav { display: flex; gap: 1.25rem; font-weight: 600; }
+    footer a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- dumbass shit -->
+  <section id="play">
+    <div class="container hero">
+      <div>
+        <div class="hero-box">
+          <span><strong>Season 2: School of Larpers</strong></span>
+          <img src="chesslarp-clip-1797551507164.webp">
+        </div>
+      </div>
+      <div>
+        <h1>Play Larp Chess</h1>
+        <p>
+          "Normal" chess rules,
+          Nothing diffrent here
+          just regular brilliant chess
+        </p>
+
+        <div class="hero-stats">
+          <div><b>21 bots</span></div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-green" href="https://github.com/EldurLeikir/chesslarp/releases/download/Chesslarp/ChessLarp.Setup.3.0.0.exe">
+            Download for Windows
+          </a>
+          <a class="btn btn-dark" href="https://eldurleikir.github.io/chesslarp/">Go to website</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- rules -->
+  <section id="house-rules">
+    <div class="container">
+      <h2>The House Rules</h2>
+      <p>Normal chess legality applies, except for these 6 exceptions.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Wild Castling</h3>
+          <p>Castle with <b>any friendly piece</b> on the corner square, even while in or through check.</p>
+          <h3>Backwards Pawns</h3>
+          <p>Pawns may move <b>and capture backwards</b>, one or two squares. Double pushes always allowed.</p>
+          <h3>Jumping Bishops</h3>
+          <p>Bishops, and the <b>diagonal half of the queen</b>, jump over anything blocking their path.</p>
+          <h3>Adjacent Bishop Capture</h3>
+          <p>A bishop can capture <b>any enemy piece</b> standing right next to it.</p>
+          <h3>King Promotion</h3>
+          <p>A pawn reaching the back rank can promote into a <b>king</b>. More kings, more problems.</p>
+          <h3>Normal Knights</h3>
+          <p>In a world of chaos, the knight stays loyal: it still moves in a <b>classic L-shape</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Season 2 random events -->
+  <section id="events">
+    <div class="container">
+      <h2>Season 2: Roll the Dice at Match Start</h2>
+      <p>Up to 3 random events can trigger every game. They only change the rules
+        humans play with; bots are never affected.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Regicide Only</h3>
+          <p>Checkmate means nothing. You must <b>kill the king</b>. Checks can be ignored.</p>
+          <h3>Universal En Passant</h3>
+          <p>Any pawn can en passant, <b>any time</b>. Just needs an enemy pawn beside it.</p>
+          <h3>Wild Castling</h3>
+          <p>Kings castle with <b>any piece, any distance</b>, any time.</p>
+          <h3>Friendly Fire</h3>
+          <p>You can <b>capture your own pieces</b> when they are in the way.</p>
+          <h3>Ghost Pieces</h3>
+          <p>Your rooks and queens <b>jump over your own pieces</b>.</p>
+          <h3>Unicorns!</h3>
+          <p>Your knights are replaced by <b>unicorns</b> with a strange leap pattern.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- like download thingy yep - stefan -->
+  <section id="download">
+    <div class="container">
+      <div class="download-box">
+        <h2>Get to larping on the app!</h2>
+        <p>larp larp larp larp.</p>
+        <div class="download-actions">
+          <a class="btn btn-green" href="https://github.com/EldurLeikir/chesslarp/releases/download/Chesslarp/ChessLarp.Setup.3.0.0.exe">Download ChessLarp App</a>
+          <a class="btn btn-dark" href="https://eldurleikir.github.io/chesslarp/">go to websiste</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  </script>
+</body>
+</html>
