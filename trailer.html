@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessLarp Season 3: Larpers Never Play - Trailer</title>
+<link rel="icon" href="pawn_larp.png">
+<style>
+  /* Season 3 palette, straight from style_s3.css */
+  :root {
+    --ink: #21132b; --night: #2b1828; --plum: #4b2138; --wine: #6f2d46;
+    --red: #a83c3c; --rust: #d56a3a; --orange: #f39a45; --gold: #ffd166;
+    --sand: #e8b86d; --light: #ffe6a3; --boss-dark: #4a101c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
+    font-family: "Courier New", Courier, monospace; }
+  img { image-rendering: pixelated; display: block; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; flex: none; width: 640px; height: 360px; overflow: hidden;
+    background: #000; transform-origin: center center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .scene.on { display: block; }
+  .abs { position: absolute; }
+
+  /* ---------- global layers ---------- */
+  #crt { position: absolute; inset: 0; pointer-events: none; z-index: 60;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.24) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 70px rgba(0,0,0,.65);
+    animation: flick .14s steps(2, end) infinite; }
+  @keyframes flick { 0% { opacity: .92; } 100% { opacity: 1; } }
+  #fade { position: absolute; inset: 0; background: #000; z-index: 55; opacity: 1;
+    transition: opacity .6s steps(4, end); pointer-events: none; }
+  #flash { position: absolute; inset: 0; z-index: 54; background: var(--red); opacity: 0; pointer-events: none; }
+  #flash.hit { animation: hit .5s steps(4, end); }
+  @keyframes hit { 0% { opacity: .75; } 100% { opacity: 0; } }
+  #world.shake { animation: shake .4s steps(8, end); }
+  @keyframes shake {
+    0% { transform: translate(0,0); } 12% { transform: translate(-6px,4px); } 25% { transform: translate(5px,-5px); }
+    37% { transform: translate(-4px,-3px); } 50% { transform: translate(4px,4px); } 62% { transform: translate(-3px,2px); }
+    75% { transform: translate(2px,-2px); } 100% { transform: translate(0,0); } }
+
+  #big { position: absolute; left: 50px; right: 50px; top: 92px; z-index: 30; padding: 10px 20px; text-align: center; background: rgba(33,19,43,.55);
+    font: bold 27px/1.2 "Courier New", monospace; letter-spacing: .03em; color: var(--gold);
+    text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--ink); display: none; }
+  #big.show { display: block; animation: pop .3s steps(3, end) both; }
+  #big.red { color: var(--light); font-size: 33px; text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--red), 9px 9px 0 var(--ink); }
+  @keyframes pop { 0% { transform: scale(1.6); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  #cap { position: absolute; left: 36px; right: 36px; bottom: 12px; z-index: 40; display: none;
+    padding: 6px 10px; background: rgba(14,9,18,.9); border: 3px solid var(--gold);
+    box-shadow: 4px 4px 0 var(--ink); color: var(--light); font: bold 15px/1.25 "Courier New", monospace; text-align: center; }
+  #cap.show { display: block; }
+  #cap .who { color: var(--gold); margin-right: 6px; }
+
+  /* ---------- scene A: cold open ---------- */
+  #sA .sky { left: 0; top: 0; width: 640px; height: 252px;
+    background: linear-gradient(180deg, #21132b 0 14%, #3b1f3a 14% 28%, #6f2d46 28% 40%, #a83c3c 40% 52%, #d56a3a 52% 64%, #f39a45 64% 76%, #ffd166 76% 100%); }
+  #sA .sun { left: 288px; top: 150px; width: 64px; height: 64px; background: var(--gold);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+    animation: sunset 8s steps(16, end) forwards; }
+  @keyframes sunset { from { transform: translateY(0); } to { transform: translateY(120px); } }
+  #sA .mesa { background: var(--plum); }
+  #sA .m1 { left: -20px; top: 176px; width: 230px; height: 76px; background: var(--wine);
+    clip-path: polygon(0 100%, 6% 34%, 30% 34%, 36% 0, 72% 0, 78% 44%, 100% 100%); }
+  #sA .m2 { left: 380px; top: 168px; width: 290px; height: 84px; background: var(--plum);
+    clip-path: polygon(0 100%, 10% 40%, 22% 40%, 28% 0, 56% 0, 62% 30%, 86% 30%, 100% 100%); }
+  #sA .m3 { left: 220px; top: 214px; width: 190px; height: 38px; background: var(--night);
+    clip-path: polygon(0 100%, 14% 20%, 40% 20%, 52% 0, 80% 0, 100% 100%); }
+  #sA .ground { left: 0; top: 252px; width: 640px; height: 108px; background: #c97b4a;
+    box-shadow: inset 0 6px 0 #e8b86d; }
+  #sA .board { left: 104px; top: 262px; width: 432px; height: 108px; border: 6px solid var(--plum);
+    box-shadow: 0 0 0 3px var(--ink), 8px 8px 0 var(--ink);
+    background: conic-gradient(var(--light) 25%, var(--wine) 0 50%, var(--light) 0 75%, var(--wine) 0);
+    background-size: 108px 108px; }
+  #sA .tw { left: -110px; top: 196px; width: 96px; height: 96px; animation: roll 5.8s linear forwards; animation-delay: 1.8s; }
+  #sA .tw img { width: 96px; height: 96px; clip-path: circle(36% at 50% 57%); animation: spin .8s steps(8, end) infinite; }
+  @keyframes roll { from { transform: translateX(0); } to { transform: translateX(840px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #sA .slam { left: 284px; top: -140px; width: 72px; height: 96px; display: none; }
+  #sA .slam.drop { display: block; animation: drop .4s steps(5, end) forwards; }
+  @keyframes drop { from { transform: translateY(0); } to { transform: translateY(318px); } }
+
+  /* ---------- scene B: the saloon ---------- */
+  #sB { background: repeating-linear-gradient(90deg, #3b2130 0 38px, #2b1828 38px 40px); }
+  #sB::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(33,19,43,.7) 0 30%, transparent 30%, transparent 70%, rgba(33,19,43,.75) 70%); }
+  #sB .mini { width: 44px; height: 58px; background: var(--boss-dark); border: 3px solid var(--gold); opacity: .55;
+    animation: glow 1.2s steps(2, end) infinite; }
+  @keyframes glow { 0% { opacity: .35; } 100% { opacity: .75; } }
+  #sB .lamp { top: 0; width: 18px; height: 30px; background: var(--gold); box-shadow: 0 0 0 4px var(--rust), 0 40px 0 -4px rgba(255,209,102,.0); animation: glow .6s steps(2) infinite; }
+  .poster { position: absolute; left: 208px; top: 10px; width: 224px; height: 264px; background: var(--sand);
+    border: 6px solid var(--ink); box-shadow: 8px 8px 0 var(--red); text-align: center; color: var(--ink); }
+  .poster .hd { height: 30px; background: var(--red); color: var(--light); font: bold 22px/30px "Courier New", monospace; letter-spacing: .25em; }
+  .poster img { width: 150px; height: 150px; margin: 6px auto 0; border: 4px solid var(--ink); }
+  .poster .nm { font: bold 22px/1.15 "Courier New", monospace; margin-top: 6px; }
+  .poster .tg { font: bold 11px/1.2 "Courier New", monospace; color: var(--plum); }
+  .poster .rw { font: bold 12px/1.4 "Courier New", monospace; color: var(--red); }
+  .poster.inL { animation: inL .35s steps(4, end) both; }
+  .poster.inR { animation: inR .35s steps(4, end) both; }
+  @keyframes inL { from { transform: translateX(-460px) rotate(-8deg); } to { transform: translateX(0) rotate(-2deg); } }
+  @keyframes inR { from { transform: translateX(460px) rotate(8deg); } to { transform: translateX(0) rotate(2deg); } }
+  #movelog { left: 452px; top: 34px; width: 170px; padding: 8px 10px; background: #1d1424; border: 3px solid var(--gold);
+    box-shadow: 4px 4px 0 var(--ink); color: var(--light); font: bold 14px/1.5 "Courier New", monospace; display: none; }
+  #movelog b { color: var(--gold); display: block; font-size: 11px; letter-spacing: .1em; }
+  #movelog span { color: var(--rust); }
+  #pawnwall { left: 0; top: 232px; width: 640px; height: 64px; display: none; overflow: hidden; }
+  #pawnwall.on { display: block; }
+  #pawnwall .row { position: absolute; left: 0; top: 0; display: flex; gap: 6px; animation: march 2.2s steps(11, end) forwards; }
+  #pawnwall img { width: 48px; height: 64px; }
+  @keyframes march { from { transform: translateX(-640px); } to { transform: translateX(8px); } }
+
+  /* ---------- scene C: bosses ---------- */
+  #sC { background: linear-gradient(180deg, #21132b 0 50%, var(--boss-dark) 50% 100%); }
+  #sC .frame { inset: 6px; border: 6px solid var(--red); box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 3px var(--ink); display: none; }
+  #sC .frame.on { display: block; animation: slamf .35s steps(4, end), pulse 1s steps(2, end) .4s infinite; }
+  @keyframes slamf { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes pulse { 0% { border-color: var(--red); } 100% { border-color: #c64d4d; } }
+  #boss { inset: 0; display: none; }
+  #boss.on { display: block; }
+  #boss .bimg { left: 46px; top: 46px; width: 216px; height: 216px; border: 6px solid var(--gold); box-shadow: 8px 8px 0 var(--ink); }
+  #boss .bimg.glow { animation: eyes .5s steps(2, end) infinite; }
+  @keyframes eyes { 0% { filter: brightness(1); } 100% { filter: brightness(1.45) saturate(1.5); } }
+  #boss .bx { left: 290px; top: 46px; width: 320px; }
+  #boss .bl { color: var(--rust); font: bold 12px "Courier New", monospace; letter-spacing: .2em; }
+  #boss .bn { color: var(--gold); font: bold 32px/1.1 "Courier New", monospace; text-shadow: 3px 3px 0 var(--ink); margin: 2px 0 10px; }
+  #boss .be { color: var(--light); font: bold 12px "Courier New", monospace; letter-spacing: .2em; }
+  #boss .bv { color: var(--light); font: bold 62px/1 "Courier New", monospace; text-shadow: 4px 4px 0 var(--red), 8px 8px 0 var(--ink); }
+  #boss .bt { color: var(--sand); font: bold 14px/1.3 "Courier New", monospace; margin-top: 12px; }
+  #boss .bnote { margin-top: 10px; display: none; background: var(--red); color: var(--light); font: bold 14px "Courier New", monospace;
+    padding: 4px 8px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  #boss .badge { left: 196px; top: 188px; width: 84px; height: 84px; background: var(--gold); display: none;
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  #boss .badge.on { display: block; animation: stampb .3s steps(3, end) both; }
+  @keyframes stampb { from { transform: scale(3) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-10deg); opacity: 1; } }
+  #boss .bflash { inset: 0; background: var(--red); opacity: 0; }
+  #boss .bflash.on { animation: hit .45s steps(3, end); }
+  #boss.inB .bimg, #boss.inB .bx { animation: bossin .35s steps(4, end) both; }
+  @keyframes bossin { from { transform: translateY(-240px); } to { transform: translateY(0); } }
+  .door { position: absolute; top: 0; width: 320px; height: 360px; z-index: 8;
+    background: repeating-linear-gradient(90deg, #6f2d46 0 30px, #4b2138 30px 33px); border: 6px solid var(--ink); }
+  .door::after { content: ""; position: absolute; top: 160px; width: 18px; height: 40px; background: var(--gold); border: 3px solid var(--ink); }
+  .door.l { left: 0; transform-origin: left center; } .door.l::after { right: 14px; }
+  .door.r { right: 0; transform-origin: right center; } .door.r::after { left: 14px; }
+  .door.open.l { animation: dl .6s steps(5, end) forwards; }
+  .door.open.r { animation: dr .6s steps(5, end) forwards; }
+  @keyframes dl { to { transform: scaleX(.08); } } @keyframes dr { to { transform: scaleX(.08); } }
+  #doors { position: absolute; inset: 0; z-index: 8; display: none; }
+  #doors.on { display: block; }
+
+  /* ---------- scene D: review terminal ---------- */
+  #sD { background: repeating-linear-gradient(0deg, #14091c 0 4px, #1a0e22 4px 8px); }
+  #term { left: 60px; top: 8px; width: 520px; padding: 10px 14px; background: #1d1424; border: 4px solid var(--gold);
+    box-shadow: 10px 10px 0 #0e0912, inset 0 0 0 3px var(--wine); }
+  #term.hide { display: none; }
+  #term h2 { margin: 0 0 6px; color: var(--gold); font: bold 16px "Courier New", monospace; letter-spacing: .05em; }
+  #term .top { display: flex; gap: 12px; align-items: flex-start; }
+  #term .av { width: 52px; height: 52px; flex: none; border: 4px solid var(--gold); background: var(--rust); box-shadow: 4px 4px 0 var(--rust); }
+  #term .av.talk { animation: talk .25s steps(2, end) infinite; }
+  @keyframes talk { to { transform: translateY(-3px); } }
+  #term .st { flex: 1; min-height: 52px; padding: 6px 10px; color: var(--light); background: #3b2130; border: 2px solid var(--wine);
+    border-left: 6px solid var(--gold); font: bold 13px/1.4 "Courier New", monospace; }
+  #term .cur { margin-top: 6px; padding: 4px 10px; color: var(--gold); background: #3b2130; border: 2px solid var(--rust); font: bold 13px "Courier New", monospace; min-height: 26px; }
+  #term .pg { margin-top: 6px; height: 14px; border: 2px solid var(--gold); background: rgba(127,127,127,.25); }
+  #term .pg i { display: block; height: 100%; width: 0%; background: var(--gold); transition: width .5s steps(8, end); }
+  #term .mv { margin-top: 6px; border: 2px solid rgba(255,230,163,.35); }
+  #term .mv div { display: flex; justify-content: space-between; padding: 2px 8px; color: var(--light);
+    font: bold 13px "Courier New", monospace; border-bottom: 1px solid rgba(255,230,163,.2); opacity: .5; }
+  #term .mv div:last-child { border-bottom: 0; }
+  #term .mv div small { font-size: 11px; }
+  #term .mv div.active { opacity: 1; background: rgba(255,209,102,.25); outline: 3px solid var(--gold); outline-offset: -3px; }
+  #term .mv div.bad { opacity: 1; background: rgba(168,60,60,.55); outline: 3px solid var(--red); outline-offset: -3px; }
+  #term .mv div.skipped { opacity: .45; }
+
+  /* ---------- scene M: montage ---------- */
+  #sM { background: var(--red); }
+  #sM .mimg { left: 50%; top: 50%; transform: translate(-50%, -54%); height: 210px; width: auto; }
+  #sM .mw { left: 0; right: 0; bottom: 44px; text-align: center; color: var(--light);
+    font: bold 38px "Courier New", monospace; letter-spacing: .06em; text-shadow: 4px 4px 0 var(--ink); }
+  #sM .mimg.pp { animation: bumpi .2s steps(2, end) both; }
+  #sM .mw.pp { animation: pop .2s steps(2, end) both; }
+  @keyframes bumpi { from { transform: translate(-50%, -54%) scale(1.3); } to { transform: translate(-50%, -54%) scale(1); } }
+
+  /* ---------- scene T: title ---------- */
+  #sT { background: #000; }
+  #sT .hz { left: 0; top: 262px; width: 640px; height: 98px;
+    background: linear-gradient(180deg, #ffd166 0 12%, #f39a45 12% 26%, #d56a3a 26% 42%, #a83c3c 42% 60%, #6f2d46 60% 80%, #21132b 80% 100%); }
+  #sT .hsun { left: 272px; top: 214px; width: 96px; height: 96px; background: var(--gold);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+  #sT .hcover { left: 0; top: 262px; width: 640px; height: 98px; }
+  #sT .hline { left: 0; top: 261px; width: 640px; height: 3px; background: var(--light); }
+  #ttl { left: 0; right: 0; top: 30px; text-align: center; display: none; }
+  #ttl.show { display: block; animation: pop .4s steps(4, end) both; }
+  #ttl .t1 { color: var(--gold); font: bold 74px/1 "Courier New", monospace; letter-spacing: .06em;
+    text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--red), 9px 9px 0 var(--wine), 12px 12px 0 var(--ink); }
+  #sub { left: 0; right: 0; top: 116px; text-align: center; display: none; color: var(--light);
+    font: bold 22px "Courier New", monospace; letter-spacing: .1em; text-shadow: 3px 3px 0 var(--red), 5px 5px 0 var(--ink); }
+  #sub.show { display: block; animation: pop .3s steps(3, end) both; }
+  #tagl { left: 0; right: 0; top: 164px; text-align: center; color: var(--gold); display: none;
+    font: bold 26px "Courier New", monospace; letter-spacing: .08em; text-shadow: 3px 3px 0 var(--ink); }
+  #tagl.show { display: block; animation: pop .22s steps(2, end) both; }
+
+  /* ---------- gate + end ---------- */
+  .ov { position: absolute; inset: 0; z-index: 70; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: linear-gradient(180deg, #21132b 0 14%, #3b1f3a 14% 28%, #6f2d46 28% 40%, #a83c3c 40% 50%, #d56a3a 50% 60%, #f39a45 60% 68%, #c97b4a 68% 100%); text-align: center; }
+  .ov.on { display: flex; }
+  .ov h1 { margin: 0; color: var(--gold); font: bold 34px/1.1 "Courier New", monospace; text-shadow: 3px 3px 0 var(--red), 6px 6px 0 var(--ink); }
+  .ov p { margin: 0; color: var(--light); font: bold 13px "Courier New", monospace; text-shadow: 2px 2px 0 var(--ink); }
+  .ov button, .ov a { font: bold 15px "Courier New", monospace; padding: 9px 16px; color: var(--ink); background: var(--gold); border: 3px solid var(--light);
+    box-shadow: 4px 4px 0 var(--red); cursor: pointer; text-decoration: none; }
+  .ov button:hover, .ov a:hover { background: var(--light); box-shadow: 6px 6px 0 var(--red); }
+  .ov .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .ov .alt { background: var(--wine); color: var(--light); border-color: var(--rust); }
+  @media (prefers-reduced-motion: reduce) { #crt { animation: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div id="world">
+
+      <!-- A: cold open -->
+      <div class="scene" id="sA">
+        <div class="abs sky"></div>
+        <div class="abs sun" id="sun"></div>
+        <div class="abs mesa m1"></div><div class="abs mesa m2"></div><div class="abs mesa m3"></div>
+        <div class="abs ground"></div>
+        <div class="abs board"></div>
+        <div class="abs tw" id="tw"><img src="tumbleweed.png" alt=""></div>
+        <div class="abs slam" id="slam"><img src="wn.png" width="72" height="96" alt=""></div>
+      </div>
+
+      <!-- B: saloon -->
+      <div class="scene" id="sB">
+        <div class="abs lamp" style="left:60px"></div><div class="abs lamp" style="left:560px"></div>
+        <div class="abs mini" style="left:22px;top:70px;transform:rotate(-6deg)"></div>
+        <div class="abs mini" style="left:78px;top:200px;transform:rotate(5deg);animation-delay:.3s"></div>
+        <div class="abs mini" style="left:150px;top:46px;transform:rotate(4deg);animation-delay:.6s"></div>
+        <div class="abs mini" style="left:540px;top:210px;transform:rotate(-5deg);animation-delay:.2s"></div>
+        <div class="abs mini" style="left:584px;top:92px;transform:rotate(6deg);animation-delay:.5s"></div>
+        <div class="abs mini" style="left:470px;top:250px;transform:rotate(-3deg);animation-delay:.8s"></div>
+        <div class="poster" id="poster">
+          <div class="hd">WANTED</div>
+          <img id="pimg" src="wyatt.png" alt="">
+          <div class="nm" id="pnm"></div><div class="tg" id="ptg"></div><div class="rw" id="prw"></div>
+        </div>
+        <div class="abs" id="movelog"><b>MOVE LOG</b>1... e7-e5<br>2... b8-c6<br>3... <span>c6-d4!?</span></div>
+        <div class="abs" id="pawnwall"><div class="row" id="pwrow"></div></div>
+      </div>
+
+      <!-- C: bosses -->
+      <div class="scene" id="sC">
+        <div class="abs frame" id="frame"></div>
+        <div class="abs" id="boss">
+          <img class="abs bimg" id="bimg" src="horse.png" alt="">
+          <div class="abs bx">
+            <div class="bl">FINAL BOSS</div>
+            <div class="bn" id="bn"></div>
+            <div class="be">ELO</div>
+            <div class="bv" id="bv"></div>
+            <div class="bt" id="bt"></div>
+            <div class="bnote" id="bnote">REAL STOCKFISH 19</div>
+          </div>
+          <div class="abs badge" id="badge"></div>
+          <div class="abs bflash" id="bflash"></div>
+        </div>
+        <div id="doors"><div class="door l" id="dl"></div><div class="door r" id="dr"></div></div>
+      </div>
+
+      <!-- D: game review -->
+      <div class="scene" id="sD">
+        <div class="abs" id="term">
+          <h2>EVIL GOTHAMCHESS REVIEW</h2>
+          <div class="top">
+            <img class="av" id="av" src="bot_evilgotham.png" alt="">
+            <div class="st" id="st">Evil GothamChess is studying the game...</div>
+          </div>
+          <div class="cur" id="cur"></div>
+          <div class="pg"><i id="pgb"></i></div>
+          <div class="mv" id="mv"></div>
+        </div>
+      </div>
+
+      <!-- M: montage -->
+      <div class="scene" id="sM">
+        <img class="abs mimg" id="mimg" src="bq.png" alt="">
+        <div class="abs mw" id="mw"></div>
+      </div>
+
+      <!-- T: title -->
+      <div class="scene" id="sT">
+        <div class="abs hsun"></div>
+        <div class="abs hz"></div>
+        <div class="abs hline"></div>
+        <div class="abs" id="ttl"><div class="t1">CHESSLARP</div></div>
+        <div class="abs" id="sub">SEASON 3: LARPERS NEVER PLAY</div>
+        <div class="abs" id="tagl"></div>
+      </div>
+
+      <div id="big"></div>
+    </div>
+    <div id="cap"></div>
+    <div id="flash"></div>
+    <div id="fade"></div>
+    <div id="crt"></div>
+
+    <div class="ov on" id="gate">
+      <h1>CHESSLARP<br>SEASON 3</h1>
+      <p>LARPERS NEVER PLAY - OFFICIAL TRAILER</p>
+      <div class="row">
+        <button id="goV">&#9654; PLAY</button>
+        <button id="goN" class="alt">&#9654; PLAY (NO ROBOT VOICES)</button>
+      </div>
+      <p>Turn your sound on, partner.</p>
+    </div>
+    <div class="ov" id="end">
+      <h1>SEASON 3<br>IS LIVE</h1>
+      <div class="row">
+        <a href="index.html">PLAY NOW</a>
+        <button id="again" class="alt">&#8635; REPLAY</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var seekTo = params.has("t") ? parseFloat(params.get("t")) : null;   // debug: ?t=22 jumps to 22s, silent
+  var stage = $("stage"), world = $("world");
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 640, window.innerHeight / 360);
+    stage.style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit); fit();
+
+  // ---------- assets ----------
+  var IMGS = ["wyatt","pearl","bandit","cactus","bartender","horse","sheriff","stockfish_cowboy","tumbleweed","bot_evilgotham",
+    "bq","bk","bn","bb","br","bp","wq","wk","wn","wb","wr","wp","white_unicorn","black_unicorn","cactus"];
+  IMGS.forEach(function (n) { var i = new Image(); i.src = n + ".png"; });
+
+  // ---------- audio ----------
+  var AC = null, master = null, voices = true, quiet = false;
+  var music = null, sfxFiles = {}, musicVol = 0;
+  function initAudio() {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+    } catch (e) { AC = null; }
+    music = new Audio("s3_music.mp3"); music.loop = false; music.volume = 0;
+    ["horse.wav","levy_opening_bad2.wav","levy_blunder.wav","levy_queen_dies.wav"].forEach(function (f) {
+      var a = new Audio(f); a.preload = "auto"; sfxFiles[f] = a;
+    });
+  }
+  function setMusic(v) { musicVol = v; if (music) music.volume = Math.max(0, Math.min(1, v)); }
+  function startMusic(v) { if (quiet || !music) return; music.currentTime = 0; setMusic(v); var p = music.play(); if (p && p.catch) p.catch(function () {}); }
+  function stopMusic() { if (music) { music.pause(); } }
+  function playFile(f, vol) {
+    if (quiet) return; var a = sfxFiles[f]; if (!a) return;
+    try { a.pause(); a.currentTime = 0; a.volume = vol == null ? 1 : vol; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function tone(freq, dur, type, vol, when, slide) {
+    if (quiet || !AC) return; var t0 = AC.currentTime + (when || 0);
+    var o = AC.createOscillator(), g = AC.createGain(); o.type = type || "square";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t0 + dur);
+    g.gain.setValueAtTime(vol || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function noise(dur, vol, freq, when, sweepTo, type) {
+    if (quiet || !AC) return; var t0 = AC.currentTime + (when || 0);
+    var len = Math.max(1, Math.floor(AC.sampleRate * dur)), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var s = AC.createBufferSource(); s.buffer = buf;
+    var f = AC.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.setValueAtTime(freq, t0);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
+    var g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t0);
+  }
+  function whistleNote(freq, dur, when) {
+    if (quiet || !AC) return; var t0 = AC.currentTime + (when || 0);
+    var o = AC.createOscillator(), l = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = freq; l.frequency.value = 6; lg.gain.value = freq * 0.012;
+    l.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.16, t0 + 0.08);
+    g.gain.setValueAtTime(0.16, t0 + dur - 0.1); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); l.start(t0); o.stop(t0 + dur + 0.05); l.stop(t0 + dur + 0.05);
+  }
+  function whistleTune() {
+    // slow, lonely western phrase
+    var n = [[392, .7], [0, .15], [392, .3], [440, .3], [523, 1.1], [0, .2], [440, .35], [392, .35], [330, 1.2]], t = 0;
+    n.forEach(function (x) { if (x[0]) whistleNote(x[0], x[1], t); t += x[1]; });
+  }
+  function thud() { tone(95, 0.45, "sine", 0.8, 0, 0.35); noise(0.2, 0.7, 500, 0, 80); }
+  function scratch() { noise(0.45, 0.5, 6000, 0, 300, "highpass"); tone(900, 0.4, "sawtooth", 0.14, 0, 0.18); }
+  function creak() { tone(170, 0.8, "sawtooth", 0.1, 0, 0.5); tone(240, 0.6, "square", 0.05, 0.1, 0.5); }
+  function wind(d) { noise(d, 0.22, 500, 0, 1400, "bandpass"); noise(d, 0.12, 900, 0.3, 300, "bandpass"); }
+  function sting() { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.16, "square", 0.22, i * 0.13, 0.9); }); noise(0.5, 0.5, 900, 0, 100); }
+  function hitS(i) { noise(0.08, 0.5, 2500 + (i % 4) * 600, 0, 400); tone(220 + (i % 5) * 70, 0.12, "square", 0.14, 0, 0.7); }
+  function stampS() { thud(); tone(320, 0.1, "square", 0.2, 0.02, 0.6); }
+
+  function say(text, pitch, rate) {
+    if (quiet || !voices || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.pitch = pitch || 1; u.rate = rate || 1; u.volume = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // ---------- helpers ----------
+  var vt = 0, evt = 0, capHideAt = 0, bigHideAt = 0;
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function phase(el, startT) { el.style.animationDelay = (startT - vt) + "s"; }
+  function scene(id) { ["sA","sB","sC","sD","sM","sT"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); }
+  function shake() { restart(world, "shake"); }
+  function flashRed() { restart($("flash"), "hit"); }
+  function big(html, red) {
+    var b = $("big"); if (!html) { b.classList.remove("show"); return; }
+    b.innerHTML = html; b.classList.toggle("red", !!red); restart(b, "show");
+  }
+  function cap(who, text, dur) {
+    var c = $("cap"); c.innerHTML = (who ? '<span class="who">' + who + ':</span>' : "") + text;
+    c.classList.add("show"); capHideAt = evt + (dur || 2);
+  }
+  function capOff() { $("cap").classList.remove("show"); capHideAt = 0; }
+
+  // ---------- data ----------
+  var WANTED = {
+    wyatt:     { n: "WYATT",     t: "The Alien Gambit Cowboy",       e: 2500, line: "This is my town, boy!", p: 0.55, r: 0.85 },
+    pearl:     { n: "PEARL",     t: "Pawn Enthusiast",               e: 1240, line: "Pawns are the best pieces.", p: 1.6, r: 1.05 },
+    bandit:    { n: "BANDIT",    t: "Recruiter - Not Here to Win",   e: 100,  line: "Me and the boys are planning to checkmate the Sheriff... you in?", p: 0.8, r: 1.0 },
+    cactus:    { n: "CACTUS",    t: "Capture Happy - Hugs Hurting",  e: 420,  line: "Give me a hug.", p: 1.3, r: 0.8 },
+    bartender: { n: "BARTENDER", t: "Just Here for the Money",       e: 69,   line: "Do ya need a drink or just chess?", p: 0.7, r: 0.95 }
+  };
+  var BOSS = {
+    horse:    { n: "HORSE",    e: "4000", t: "Knight Rider",           img: "horse.png" },
+    sheriff:  { n: "SHERIFF",  e: "3500", t: "Aggressive Lawman",      img: "sheriff.png" },
+    stockfish:{ n: "STOCKFISH COWBOY", e: "3650", t: "Hat on. Depth 20.", img: "stockfish_cowboy.png" },
+    tumbleweed:{ n: "TUMBLEWEED", e: "?", t: "Really hard to beat.",   img: "tumbleweed.png" }
+  };
+  var ROWS = [
+    ["1. a4", "Questionable opening"], ["1... e5", "No comment"], ["2. Qh5", "No comment"],
+    ["2... Nc6", "No comment"], ["3. Qxe5??", "Blunder"], ["3... Nxe5", "Your queen was captured"]
+  ];
+  var MONT = [
+    ["bq.png","QUEEN DOWN","#a83c3c"], ["wk.png","CHECK!","#21132b"], ["wp.png","PAWN STORM","#d56a3a"], ["wq.png","PROMOTED!","#6f2d46"],
+    ["white_unicorn.png","UNICORN!","#21132b"], ["horse.png","NEIGH!","#a83c3c"], ["br.png","ROOK LIFT","#6f2d46"], ["sheriff.png","FREEZE!","#d56a3a"],
+    ["wn.png","JUMP!","#21132b"], ["bb.png","BISHOP!","#a83c3c"], ["stockfish_cowboy.png","DEPTH 20","#6f2d46"], ["black_unicorn.png","UNICORN!","#d56a3a"],
+    ["bk.png","KING DOWN","#a83c3c"], ["cactus.png","HUG","#21132b"], ["wq.png","QUEEN!","#d56a3a"], ["tumbleweed.png","...","#6f2d46"],
+    ["bp.png","PROMOTE","#a83c3c"], ["wr.png","CASTLE?","#21132b"], ["bq.png","BOOM","#d56a3a"], ["sheriff.png","LARP!","#a83c3c"]
+  ];
+
+  // static DOM bits
+  (function build() {
+    var mv = $("mv"); ROWS.forEach(function (r) { var d = document.createElement("div"); d.innerHTML = "<span>" + r[0] + "</span><small>" + r[1] + "</small>"; mv.appendChild(d); });
+    var row = $("pwrow");
+    for (var i = 0; i < 14; i++) { var im = document.createElement("img"); im.src = (i % 2 ? "bp" : "wp") + ".png"; im.alt = ""; row.appendChild(im); }
+  })();
+
+  var dir = 0;
+  function poster(key) {
+    var w = WANTED[key], p = $("poster");
+    $("pimg").src = key + ".png"; $("pnm").textContent = w.n; $("ptg").textContent = w.t; $("prw").textContent = "REWARD: ELO " + w.e;
+    p.classList.remove("inL", "inR"); void p.offsetWidth; p.classList.add(dir++ % 2 ? "inR" : "inL");
+    cap(w.n, w.line, key === "bandit" ? 2.3 : 2.0);
+    say(w.line, w.p, w.r); shake();
+  }
+  function boss(key) {
+    var b = BOSS[key], el = $("boss");
+    $("bimg").src = b.img; $("bn").textContent = b.n; $("bv").textContent = b.e; $("bt").textContent = b.t;
+    $("bimg").classList.toggle("glow", key === "horse");
+    $("bnote").style.display = key === "stockfish" ? "block" : "none";
+    $("badge").classList.remove("on");
+    el.classList.add("on"); el.classList.remove("inB"); void el.offsetWidth; el.classList.add("inB");
+    shake(); stampS();
+  }
+  function row(i, cls) {
+    var rows = $("mv").children;
+    for (var k = 0; k < rows.length; k++) rows[k].classList.remove("active");
+    if (rows[i]) rows[i].classList.add(cls);
+  }
+  function prog(pct) { $("pgb").style.width = pct + "%"; }
+  function mont(i) {
+    var m = MONT[i % MONT.length]; $("sM").style.background = m[2];
+    $("mimg").src = m[0]; $("mimg").style.height = /^[bw][a-z]\.png$/.test(m[0]) ? "200px" : "216px";
+    $("mw").textContent = m[1]; restart($("mimg"), "pp"); restart($("mw"), "pp"); hitS(i);
+    if (i % 4 === 0) shake();
+  }
+
+  // ---------- timeline ----------
+  var EV = [];
+  function at(t, fn) { EV.push({ t: t, fn: fn }); }
+
+  // A: cold open
+  at(0.0, function () { scene("sA"); $("slam").classList.remove("drop"); phase($("sun"), 0); phase($("tw"), 1.8); $("fade").style.opacity = 0; });
+  at(0.7, function () { whistleTune(); });
+  at(1.4, function () { big("IN A WORLD OF<br>JUMPING BISHOPS..."); });
+  at(3.5, function () { big("AND BACKWARDS PAWNS..."); });
+  at(5.3, function () { big(""); $("slam").classList.add("drop"); });
+  at(5.7, function () { thud(); shake(); });
+  at(5.9, function () { big("THE RULES<br>JUST CHANGED.", true); });
+  at(7.0, function () { startMusic(0.75); });
+  // B: the saloon
+  at(7.9, function () { big(""); });
+  at(8.0, function () { scene("sB"); $("pawnwall").classList.remove("on"); $("movelog").style.display = "none"; poster("wyatt"); });
+  at(9.0, function () { $("movelog").style.display = "block"; hitS(1); });
+  at(10.2, function () { $("movelog").style.display = "none"; poster("pearl"); var w = $("pawnwall"); w.classList.remove("on"); void w.offsetWidth; w.classList.add("on"); });
+  at(12.4, function () { $("pawnwall").classList.remove("on"); poster("bandit"); });
+  at(14.9, function () { poster("cactus"); });
+  at(16.9, function () { poster("bartender"); });
+  // C: the bosses
+  at(19.0, function () {
+    capOff(); scene("sC"); setMusic(0.08); $("boss").classList.remove("on"); $("frame").classList.remove("on");
+    $("doors").classList.add("on"); $("dl").classList.remove("open"); $("dr").classList.remove("open"); say("", 1, 1);
+  });
+  at(19.7, function () { creak(); $("dl").classList.add("open"); $("dr").classList.add("open"); });
+  at(20.3, function () { $("doors").classList.remove("on"); restart($("frame"), "on"); stampS(); shake(); setMusic(0.75); big("4 NEW<br>FINAL BOSSES.", true); });
+  at(21.9, function () { big(""); boss("horse"); playFile("horse.wav", 1); cap("HORSE", "Neeeeeigh.", 2.3); });
+  at(24.4, function () { boss("sheriff"); cap("SHERIFF", "You outlaws know guns, but don't know chess.", 2.4); say("You outlaws know guns, but don't know chess.", 0.5, 0.85); });
+  at(24.9, function () { $("badge").classList.add("on"); stampS(); flashRed(); });
+  at(25.5, function () { flashRed(); });
+  at(26.9, function () { boss("stockfish"); cap("STOCKFISH COWBOY", "It's like shooting fish in a barrel!", 2.3); say("It's like shooting fish in a barrel!", 0.9, 1.15); });
+  at(29.4, function () { boss("tumbleweed"); setMusic(0); wind(2.4); cap("", "...whistling wind noises...", 2.2); });
+  // D: game review
+  at(31.5, function () {
+    capOff(); stopMusic(); scratch(); scene("sD"); $("term").classList.remove("hide");
+    $("st").textContent = "Evil GothamChess is studying the game..."; $("cur").textContent = ""; prog(0);
+    var r = $("mv").children; for (var i = 0; i < r.length; i++) r[i].className = "";
+  });
+  at(32.2, function () { prog(18); row(0, "active"); $("av").classList.add("talk"); $("st").textContent = "Coach commentary:"; $("cur").textContent = "a4 - Questionable opening";
+    playFile("levy_opening_bad2.wav", 1); cap("EVIL GOTHAMCHESS", "What is this opening? My eyes are hurting.", 3.8); });
+  at(34.0, function () { prog(36); row(1, "skipped"); $("cur").textContent = "e5 - No comment; skipping."; $("st").textContent = "Evil GothamChess says nothing."; $("av").classList.remove("talk"); });
+  at(34.6, function () { prog(54); row(2, "skipped"); $("cur").textContent = "Qh5 - No comment; skipping."; });
+  at(35.2, function () { prog(66); row(3, "skipped"); $("cur").textContent = "Nc6 - No comment; skipping."; });
+  at(35.8, function () { prog(78); row(4, "bad"); $("av").classList.add("talk"); $("st").textContent = "Coach commentary:"; $("cur").textContent = "Qxe5?? - Blunder";
+    playFile("levy_blunder.wav", 1); cap("EVIL GOTHAMCHESS", "That was horrible. What were you thinking?", 3.4); });
+  at(38.0, function () { prog(92); row(5, "bad"); $("cur").textContent = "Nxe5 - Your queen was captured"; sting(); shake(); flashRed();
+    playFile("levy_queen_dies.wav", 1); cap("EVIL GOTHAMCHESS", "Boom. Queen gone.", 2.2); });
+  at(40.0, function () { prog(100); $("av").classList.remove("talk"); capOff(); $("term").classList.add("hide"); big("POST-GAME COACHING."); });
+  at(41.1, function () { big("HE ONLY SPEAKS<br>WHEN IT HURTS.", true); });
+  // M: montage (music swells back)
+  at(42.4, function () { big(""); scene("sM"); startMusic(0.9); mont(0); });
+  for (var mi = 1; mi < 20; mi++) (function (i) { at(42.4 + i * 0.21, function () { mont(i); }); })(mi);
+  // T: title
+  at(46.6, function () { $("sM").style.background = "#000"; $("mimg").src = "pawn_larp.png"; $("mimg").style.opacity = 0; $("mw").textContent = ""; });
+  at(47.0, function () { $("mimg").style.opacity = 1; scene("sT"); $("ttl").classList.remove("show"); $("sub").classList.remove("show"); $("tagl").classList.remove("show"); });
+  at(47.4, function () { restart($("ttl"), "show"); stampS(); shake(); });
+  at(48.5, function () { restart($("sub"), "show"); hitS(3); });
+  at(49.6, function () { $("tagl").innerHTML = "9 NEW BOTS."; restart($("tagl"), "show"); hitS(0); });
+  at(50.3, function () { $("tagl").innerHTML = "PIXEL WESTERNS."; restart($("tagl"), "show"); hitS(1); });
+  at(51.0, function () { $("tagl").innerHTML = "GAME REVIEW."; restart($("tagl"), "show"); hitS(2); });
+  at(51.7, function () { $("tagl").innerHTML = "PLAY NOW."; restart($("tagl"), "show"); hitS(4); stampS(); });
+  at(52.6, function () { whistleNote(330, 1.6, 0); });
+  at(53.4, function () { $("fade").style.opacity = 1; });
+  at(55.0, function () { stopMusic(); $("end").classList.add("on"); });
+  EV.sort(function (a, b) { return a.t - b.t; });
+
+  // ---------- clock ----------
+  var t0 = 0, idx = 0, raf = 0, running = false;
+  function loop() {
+    if (!running) return;
+    var el = (performance.now() - t0) / 1000; vt = el;
+    while (idx < EV.length && EV[idx].t <= el) { evt = EV[idx].t; EV[idx].fn(); idx++; }
+    if (capHideAt && el > capHideAt) capOff();
+    // music fade-out near the end
+    if (!quiet && music && el > 52.0 && el < 55) setMusic(Math.max(0, 0.9 * (55 - el) / 3));
+    raf = requestAnimationFrame(loop);
+  }
+  function resetState() {
+    ["sA","sB","sC","sD","sM","sT"].forEach(function (s) { $(s).classList.remove("on"); });
+    $("fade").style.opacity = 1; $("end").classList.remove("on"); big(""); capOff();
+    $("boss").classList.remove("on"); $("frame").classList.remove("on"); $("doors").classList.remove("on");
+    $("mimg").style.opacity = 1;
+    if (music) { music.pause(); music.currentTime = 0; }
+    if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function play(from) {
+    resetState(); idx = 0; running = true; vt = from || 0;
+    if (from) {                       // silent seek (debug)
+      quiet = true;
+      while (idx < EV.length && EV[idx].t <= from) { evt = EV[idx].t; EV[idx].fn(); idx++; }
+      quiet = true;
+    } else quiet = false;
+    $("fade").style.transition = "none"; $("fade").style.opacity = (from ? 0 : 1);
+    void $("fade").offsetWidth; $("fade").style.transition = "";
+    t0 = performance.now() - (from || 0) * 1000;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+
+  function begin(v) {
+    voices = v; $("gate").classList.remove("on");
+    if (!AC && !music) initAudio();
+    if (AC && AC.state === "suspended") AC.resume();
+    play(0);
+  }
+  $("goV").onclick = function () { begin(true); };
+  $("goN").onclick = function () { begin(false); };
+  $("again").onclick = function () { begin(voices); };
+  window.addEventListener("keydown", function (e) { if ((e.key === "r" || e.key === "R") && !$("gate").classList.contains("on")) begin(voices); });
+
+  if (seekTo !== null && !isNaN(seekTo)) { $("gate").classList.remove("on"); voices = false; play(seekTo); }
+})();
+</script>
+</body>
+</html>
