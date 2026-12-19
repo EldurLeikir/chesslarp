@@ -1450,7 +1450,7 @@
       done(move);
     }
     try {
-      sf = new Worker("vendor/stockfish/stockfish.js");
+      sf = new Worker("stockfish.js");
       stockfishWorker = sf;
       sf.onmessage = function (e) {
         if (finished || typeof e.data !== "string") return;
