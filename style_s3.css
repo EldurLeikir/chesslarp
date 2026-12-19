@@ -184,7 +184,7 @@ body.s3 .board-wrap {
 }
 
 body.s3 .board {
-  background-image: url("assets/pieces/board_s3.png");
+  background-image: url("board_s3.png");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
