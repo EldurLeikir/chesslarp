@@ -101,50 +101,43 @@
   var BOTS_S3 = [
     { name: "Wyatt", key: "wyatt", season: 3, elo: 2500,
       level: { depth: 14, noise: 0, time: 2600, style: "wyatt" },
-      img: "assets/bots/wyatt.png", flag: "🤠", tag: "The Alien Gambit Cowboy",
-      voice: "audio/bots/wyatt.wav", voiceText: "This is my town boy!",
+      img: "wyatt.png", flag: "🤠", tag: "The Alien Gambit Cowboy",
       taunts: ["This is my town boy!", "Alien Gambit. No refunds."] },
     { name: "Pearl", key: "pearl", season: 3, elo: 1240,
       level: { depth: 4, noise: 45, random: 0.08, time: 900, style: "pearl" },
-      img: "assets/bots/pearl.png", flag: "🤠", tag: "Pawn Enthusiast",
-      voice: "audio/bots/pearl.wav", voiceText: "Pawns are the best pieces",
+      img: "pearl.png", flag: "🤠", tag: "Pawn Enthusiast",
       taunts: ["Pawns are the best pieces", "Every pawn deserves its moment."] },
     { name: "Bandit", key: "bandit", season: 3, elo: 100,
       level: { depth: 1, noise: 350, random: 0.55, time: 500, style: "bandit" },
-      img: "assets/bots/bandit.png", flag: "🤠", tag: "Recruiter · Not Here to Win",
-      voice: "audio/bots/bandit.wav", voiceText: "Me and the boys are plannig to CheckMate the Sheriff you in?",
+      img: "bandit.png", flag: "🤠", tag: "Recruiter · Not Here to Win",
       taunts: ["Me and the boys are plannig to CheckMate the Sheriff you in?", "Forget winning. Join the posse!"] },
     { name: "Cactus", key: "cactus", season: 3, elo: 420,
       level: { depth: 2, noise: 120, random: 0.12, time: 700, style: "cactus" },
-      img: "assets/bots/cactus.png", flag: "🌵", tag: "Capture Happy · Hugs Hurting",
-      voice: "audio/bots/cactus.wav", voiceText: "Give me a hug",
+      img: "cactus.png", flag: "🌵", tag: "Capture Happy · Hugs Hurting",
       taunts: ["Give me a hug", "Even a pawn looks huggable. Wait…"] },
     { name: "Bartender", key: "bartender", season: 3, elo: 69,
       level: { depth: 1, noise: 500, random: 0.9, time: 400, style: "bartender" },
-      img: "assets/bots/bartender.png", flag: "🤠", tag: "Just Here for the Money",
-      voice: "audio/bots/bartender.wav", voiceText: "Do ya need a drink or just chess?",
+      img: "bartender.png", flag: "🤠", tag: "Just Here for the Money",
       taunts: ["Do ya need a drink or just chess?", "Your money is good at this saloon."] },
     { name: "Horse", key: "horse", season: 3, elo: 4000, boss: true,
       level: { depth: 30, noise: 0, time: 4500, style: "horse" },
-      img: "assets/bots/horse.png", flag: "🐴", tag: "Final Boss · Knight Rider",
-      voice: "audio/bots/horse.wav", voiceText: "Neeeeeigh",
+      img: "horse.png", flag: "🐴", tag: "Final Boss · Knight Rider",
+      voice: "horse.wav", voiceText: "Neeeeeigh",
       taunts: ["Neeeeeigh", "Knight move. Knight move. KNIGHT MOVE."] },
     { name: "StockFish CowBoy", key: "stockfish_cowboy", season: 3, elo: 3650, boss: true,
       regularOnly: true, stockfish: { depth: 20, movetime: 2800 },
       level: { depth: 30, noise: 0, time: 4500 },
-      img: "assets/bots/stockfish_cowboy.png", flag: "🤠", tag: "Final Boss · Real Stockfish 19",
-      voice: "audio/bots/stockfish_cowboy.wav", voiceText: "Its like shooting fish in a barrel!",
+      img: "stockfish_cowboy.png", flag: "🤠", tag: "Final Boss · Real Stockfish 19",
       taunts: ["Its like shooting fish in a barrel!", "UCI says your cowboy hat is losing."] },
     { name: "Sheriff", key: "sheriff", season: 3, elo: 3500, boss: true,
       level: { depth: 22, noise: 0, time: 3800, style: "sheriff" },
-      img: "assets/bots/sheriff.png", flag: "⭐", tag: "Final Boss · Aggressive Lawman",
-      voice: "audio/bots/sheriff.wav", voiceText: "You Outlaws know guns but don't know chess",
+      img: "sheriff.png", flag: "⭐", tag: "Final Boss · Aggressive Lawman",
       taunts: ["You Outlaws know guns but don't know chess", "This town ain't big enough for your king."] },
     { name: "Tumbleweed", key: "tumbleweed", season: 3, elo: "?", boss: true,
       regularOnly: true, stockfish: { depth: 26, movetime: 4200 },
       level: { depth: 36, noise: 0, time: 6000, style: "tumbleweed" },
-      img: "assets/bots/tumbleweed.png", flag: "🌵", tag: "Final Boss · Really Hard to Beat",
-      voice: "audio/bots/tumbleweed.wav", voiceText: "... whistling wind noises ...",
+      img: "tumbleweed.png", flag: "🌵", tag: "Final Boss · Really Hard to Beat",
+      voice: "tumbleweed.wav", voiceText: "... whistling wind noises ...",
       taunts: ["*... whistling wind noises ...*", "*... rolls ominously toward your king ...*"] }
   ];
   BOTS = BOTS.concat(BOTS_S3);
@@ -1747,7 +1740,7 @@
       finished = true;
       scheduleReviewAdvance(token, 260);
     }
-    var a = new Audio("audio/review/" + row.voice.file);
+    var a = new Audio("" + row.voice.file);
     var speechStarted = false;
     function fallback() {
       if (speechStarted || finished) return;
@@ -1896,7 +1889,7 @@
         if (!p) continue;
         var el = document.createElement("div");
         el.className = "piece";
-        var pieceImg = document.body.classList.contains("s3") ? "assets/pieces/" + p + ".png" : PIECE_URL + p + ".png";
+        var pieceImg = document.body.classList.contains("s3") ? "" + p + ".png" : PIECE_URL + p + ".png";
         // // season 2 event "unicorn": knights become unicorns (human knights only, bots unaffected)
         if (ev("unicorn") && p[1] === "n" && !(mode === "bot" && p[0] === "b")) {
           pieceImg = p[0] === "w" ? "white_unicorn.png" : "black_unicorn.png";
