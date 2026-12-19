@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChessLarp</title>
+  <title>Chesslarp Season 3: Larpers never play</title>
   <link rel="icon" href="pawn_larp.png">
   <link rel="stylesheet" href="style_s1.css">
   <link rel="stylesheet" href="style_s2.css">
+  <link rel="stylesheet" href="style_s3.css">
   <style>
     .logo-link {
       display: inline-block;
@@ -128,6 +129,7 @@
           <button id="btn-sound" title="Toggle sound">🔊</button>
           <button id="btn-settings" title="Settings">⚙️</button>
           <button id="btn-change-bot" title="Choose bot">🤖</button>
+          <button id="btn-review" title="Review this game with Evil GothamChess">Review</button>
           <button id="btn-mode" title="Change game mode" style="font-size:15px;">Play</button>
         </div>
       </div>
@@ -143,6 +145,7 @@
 
       <ul class="season-highlights">
         <li>download it now!</li>
+        <li><strong>Season 3: Larpers never play</strong> — pixel cowboys, nine new bots, and post-game coaching.</li>
       </ul>
 
       <div class="trailer-box">
@@ -165,6 +168,7 @@
       <div class="season-tabs">
         <button class="season-tab active-s1" id="tab-s1" data-season="1">Season 1</button>
         <button class="season-tab" id="tab-s2" data-season="2">Season 2 · School Of Larpers</button>
+        <button class="season-tab" id="tab-s3" data-season="3" title="Chesslarp Season 3: Larpers never play">Season 3 · Larpers never play</button>
       </div>
       <div class="bot-roster" id="bot-roster"></div>
       <div class="choices">
@@ -181,6 +185,22 @@
       <div id="event-list"></div>
       <div class="choices">
         <button id="btn-events-done">Let's Go 🎓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- post-game coach: only meaningful moves receive a voice line -->
+  <div class="overlay hidden" id="review-overlay">
+    <div class="modal wide review-modal">
+      <img id="review-avatar" src="bot_evilgotham.png" alt="Evil GothamChess, your game review coach">
+      <h2>Game Review</h2>
+      <p id="review-status">Evil GothamChess is studying your game…</p>
+      <div id="review-progress" aria-label="Review progress"><div id="review-progress-bar"></div></div>
+      <div id="review-current">Press replay to start the review.</div>
+      <div id="review-moves" aria-live="polite"></div>
+      <div class="choices">
+        <button id="review-replay">Replay review</button>
+        <button id="review-close">Close</button>
       </div>
     </div>
   </div>
