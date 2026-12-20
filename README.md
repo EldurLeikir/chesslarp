@@ -108,18 +108,6 @@ Live larp events - real people, real boards, real trash talk
 
 Community bots - ship your friend group's inside jokes as playable opponents
 
-🧑‍💻 Development
-
-Chesslarp is a static site: plain HTML, CSS, and JavaScript. No build step, no framework, no mercy.
-
-# clone the repo
-git clone https://github.com/eldurleikir/chesslarp.git
-
-# open it (any static server works)
-cd chesslarp
-python3 -m http.server 8000
-# then visit http://localhost:8000/app.html
-
 Bots are defined as data: name, displayed Elo, engine level (search depth, noise, randomness), portrait, and a pile of dialogue. Strong bots use a real local UCI engine; weaker bots get personalities applied to legal root moves after the search, which is why Bandit plays like Bandit.
 
 🤝 Contributing
