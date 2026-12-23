@@ -2284,7 +2284,8 @@
     var cheatOn = document.getElementById("cheat-on");
     var done = document.getElementById("btn-settings-done");
     if (!done || document.getElementById("s4music-on")) return;
-    var label = document.createElement("p");
+    var label = document.createElement("div");
+    label.className = "settings-label";
     label.textContent = "Season 4 music";
     var row = document.createElement("div");
     row.className = cheatOn.parentNode.querySelectorAll("button").length === 2 ? cheatOn.parentNode.className : "";
@@ -2363,7 +2364,7 @@
     document.body.classList.toggle("s2", season === 2);
     document.body.classList.toggle("s3", season === 3);
     document.body.classList.toggle("s4", season === 4);
-    document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : season === 4 ? "ChessLarp Season 4" : "ChessLarp";
+    document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : season === 4 ? "Chesslarp Season 4: A Christmas Carol" : "ChessLarp";
     updateS4Music();
   }
 
@@ -2558,7 +2559,7 @@
       topRating.textContent = "(" + bot.elo + ")";
       topRating.dataset.locked = "1";
       topFlag.textContent = bot.flag;
-      document.getElementById("panel-mode").textContent = bot.season === 3 ? "S3 · Larpers never play" : bot.season === 4 ? "S4 · A Jolly Chess Match" : "Online Chess";
+      document.getElementById("panel-mode").textContent = bot.season === 3 ? "S3 · Larpers never play" : bot.season === 4 ? "S4 · A Christmas Carol" : "Online Chess";
       document.querySelector(".panel").classList.toggle("boss-mode", !!bot.boss);
       setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
       refreshAvatars();
