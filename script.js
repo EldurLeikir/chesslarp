@@ -144,50 +144,59 @@
 
 
 
-    // ================= SEASON 3: LARPERS NEVER PLAY =================
-  // Personalities are applied to legal root moves after the normal search. The
-  // displayed Elo remains bravado; `stockfish` bots use the real local UCI engine.
+  // ================= SEASON 4: A CHRISTMAS CAROL =================
+  // `vibe` nudges the search towards a personality (see think()).
   var BOTS_S4 = [
-    { name: "Scrooge", key: "scrooge", season: 3, elo: 2500,
-      level: { depth: 14, noise: 0, time: 2600, style: "wyatt" },
-      img: "wyatt.png", flag: "🤠", tag: "The Alien Gambit Cowboy",
-      taunts: ["This is my town boy!", "Alien Gambit. No refunds."] },
-    { name: "Pearl", key: "pearl", season: 3, elo: 1240,
-      level: { depth: 4, noise: 45, random: 0.08, time: 900, style: "pearl" },
-      img: "pearl.png", flag: "🤠", tag: "Pawn Enthusiast",
-      taunts: ["Pawns are the best pieces", "Every pawn deserves its moment."] },
-    { name: "Bandit", key: "bandit", season: 3, elo: 100,
-      level: { depth: 1, noise: 350, random: 0.55, time: 500, style: "bandit" },
-      img: "bandit.png", flag: "🤠", tag: "Recruiter · Not Here to Win",
-      taunts: ["Me and the boys are plannig to CheckMate the Sheriff you in?", "Forget winning. Join the posse!"] },
-    { name: "Cactus", key: "cactus", season: 3, elo: 420,
-      level: { depth: 2, noise: 120, random: 0.12, time: 700, style: "cactus" },
-      img: "cactus.png", flag: "🌵", tag: "Capture Happy · Hugs Hurting",
-      taunts: ["Give me a hug", "Even a pawn looks huggable. Wait…"] },
-    { name: "Bartender", key: "bartender", season: 3, elo: 69,
-      level: { depth: 1, noise: 500, random: 0.9, time: 400, style: "bartender" },
-      img: "bartender.png", flag: "🤠", tag: "Just Here for the Money",
-      taunts: ["Do ya need a drink or just chess?", "Your money is good at this saloon."] },
-    { name: "Horse", key: "horse", season: 3, elo: 4000, boss: true,
-      level: { depth: 30, noise: 0, time: 4500, style: "horse" },
-      img: "horse.png", flag: "🐴", tag: "Final Boss · Knight Rider",
-      voice: "horse.wav", voiceText: "Neeeeeigh",
-      taunts: ["Neeeeeigh", "Knight move. Knight move. KNIGHT MOVE."] },
-    { name: "StockFish CowBoy", key: "stockfish_cowboy", season: 3, elo: 3650, boss: true,
-      regularOnly: true, stockfish: { depth: 20, movetime: 2800 },
-      level: { depth: 30, noise: 0, time: 4500 },
-      img: "stockfish_cowboy.png", flag: "🤠", tag: "Final Boss · Real Stockfish 19",
-      taunts: ["Its like shooting fish in a barrel!", "UCI says your cowboy hat is losing."] },
-    { name: "Sheriff", key: "sheriff", season: 3, elo: 3500, boss: true,
-      level: { depth: 22, noise: 0, time: 3800, style: "sheriff" },
-      img: "sheriff.png", flag: "⭐", tag: "Final Boss · Aggressive Lawman",
-      taunts: ["You Outlaws know guns but don't know chess", "This town ain't big enough for your king."] },
-    { name: "Tumbleweed", key: "tumbleweed", season: 3, elo: "?", boss: true,
-      regularOnly: true, stockfish: { depth: 26, movetime: 4200 },
-      level: { depth: 36, noise: 0, time: 6000, style: "tumbleweed" },
-      img: "tumbleweed.png", flag: "🌵", tag: "Final Boss · Really Hard to Beat",
-      voice: "tumbleweed.wav", voiceText: "... whistling wind noises ...",
-      taunts: ["*... whistling wind noises ...*", "*... rolls ominously toward your king ...*"] }
+    { name: "Scrooge", key: "scrooge", season: 4, elo: 1600,
+      level: { depth: 4, noise: 30, time: 1300, vibe: "miser" },
+      img: "bot_scrooge.png", flag: "🇬🇧", tag: "The Miser",
+      taunts: ["Bah! Humbug!", "That pawn is MINE. I counted it.", "Sacrifice? Give something away? Never."],
+      mateWin: ["Checkmate. I shall be charging interest."], mateLose: ["Take the king, but leave my money!"] },
+    { name: "Marley", key: "marley", season: 4, elo: 1650,
+      level: { depth: 4, noise: 25, time: 1500, vibe: "defend" },
+      img: "bot_marley.png", flag: "🇬🇧", tag: "Chained Business Partner",
+      taunts: ["*clank* ... *clank* ...", "I defend this position forever.", "Every blunder is another link in my chain."],
+      mateWin: ["Business is concluded."], mateLose: ["Another link for the chain..."] },
+    { name: "Ghost of Christmas Past", key: "past", season: 4, elo: 2050,
+      level: { depth: 8, noise: 0, time: 2200, vibe: "book" },
+      img: "bot_past.png", flag: "🇬🇧", tag: "Opening Theorist",
+      taunts: ["I have seen this opening before.", "Remember move two? I do.", "This was not in the old books..."],
+      mateWin: ["It has always ended this way."], mateLose: ["That line... I do not remember it."] },
+    { name: "Ghost of Christmas Present", key: "present", season: 4, elo: 1200,
+      level: { depth: 2, noise: 110, random: 0.12, time: 800, vibe: "wild" },
+      img: "bot_present.png", flag: "🇬🇧", tag: "The Generous Attacker",
+      taunts: ["Have my bishop! It's Christmas!", "SACRIFICE! And pass the turkey.", "Live in the moment! What moment was my queen in?"],
+      mateWin: ["CHECKMATE! A feast for everyone!"], mateLose: ["Marvellous! Let us eat!"] },
+    { name: "Ghost of Christmas Yet to Come", key: "yettocome", season: 4, elo: 2600, boss: true,
+      level: { depth: 22, noise: 0, time: 4500 },
+      img: "bot_yettocome.png", flag: "🇬🇧", tag: "Silent Phantom · Final Boss",
+      taunts: ["...", "*points at your king*", "*points at an empty grave*"],
+      mateWin: ["..."], mateLose: ["..."] },
+    { name: "Tiny Tim", key: "tinytim", season: 4, elo: 4500, boss: true,
+      level: { depth: 32, noise: 0, time: 5500, vibe: "pawns" },
+      img: "bot_tinytim.png", flag: "🇬🇧", tag: "Never Resigns · Final Boss",
+      taunts: ["God bless us, every one!", "My little pawn is going all the way!", "I never give up!"],
+      mateWin: ["My pawns and I did it!"], mateLose: ["What a lovely game! Again?"] },
+    { name: "Bob Cratchit", key: "cratchit", season: 4, elo: 1350,
+      level: { depth: 3, noise: 55, time: 1000, vibe: "defend" },
+      img: "bot_cratchit.png", flag: "🇬🇧", tag: "Humble Defender",
+      taunts: ["May I have one more piece of coal?", "Short on time, sir. Short on everything.", "A stalemate would do nicely."],
+      mateWin: ["Oh! Me? Thank you, sir!"], mateLose: ["Back to work, then."] },
+    { name: "Fred", key: "fred", season: 4, elo: 1450,
+      level: { depth: 3, noise: 40, time: 1100, vibe: "attack" },
+      img: "bot_fred.png", flag: "🇬🇧", tag: "Cheerful Nephew",
+      taunts: ["Merry Christmas, uncle!", "You took my rook? No hard feelings!", "Open files and open hearts!"],
+      mateWin: ["Checkmate! Do come to dinner."], mateLose: ["Well played! Dinner is still on."] },
+    { name: "Mr. Fezziwig", key: "fezziwig", season: 4, elo: 1850,
+      level: { depth: 5, noise: 35, time: 1700, vibe: "knights" },
+      img: "bot_fezziwig.png", flag: "🇬🇧", tag: "Life of the Party",
+      taunts: ["Clear the floor! My knights want to dance!", "A romantic sacrifice, my boy!", "No more work tonight. Only chess!"],
+      mateWin: ["What a splendid ball!"], mateLose: ["Bravo! Strike up the fiddle!"] },
+    { name: "Belle", key: "belle", season: 4, elo: 5900, boss: true,
+      level: { depth: 40, noise: 0, time: 7000 },
+      img: "bot_belle.png", flag: "🇬🇧", tag: "Cold Precision · Final Boss",
+      taunts: ["This trade no longer makes sense. Goodbye.", "You chose material over me.", "Enjoy your endgame. Alone."],
+      mateWin: ["I release you."], mateLose: ["I wish you happiness."] }
   ];
   BOTS = BOTS.concat(BOTS_S4);
 
@@ -677,6 +686,45 @@
       var noisy = level.noise > 0;
       var noise = {};
       list.forEach(function (m) { noise[m] = noisy ? (Math.random() - 0.5) * 2 * level.noise : 0; });
+      // Season 4 personalities: a small centipawn bonus, so a bot only indulges
+      // its habit when that move is nearly as good as the best one.
+      var bias = {};
+      var played = pos.moves.filter(function (m) { return m.color === "b"; }).length;
+      list.forEach(function (m) { bias[m] = level.vibe ? vibeBonus(m) : 0; noise[m] += bias[m]; });
+      function vibeBonus(m) {
+        var f = m & 63, t = (m >> 6) & 63, type = bd[f] & 7, victim = bd[t] & 7;
+        var advance = (t >> 3) - (f >> 3); // positive = towards white
+        function gives() {
+          var u = play(m, side);
+          if (!u) return false;
+          var check = inCheck(0);
+          unmake(u);
+          return check;
+        }
+        switch (level.vibe) {
+          case "miser": return victim ? 40 : 0;
+          case "defend": return advance < 0 ? 25 : advance === 0 ? 10 : 0;
+          case "wild": return (victim ? 120 : 0) + (gives() ? 120 : 0) + advance * 20;
+          case "attack": return (gives() ? 50 : 0) + advance * 8;
+          case "knights": return type === N ? 40 : 0;
+          case "pawns": return type === P && advance > 0 ? 25 : 0;
+          case "book": {
+            // [from, to] squares for e5/Nc6/Nf6/Bc5/castle, or d5 setups vs 1.d4
+            var first = pos.moves[0];
+            var queenPawn = first && first.to[1] === 3;
+            var lines = queenPawn ? [[11, 27], [6, 21], [12, 20], [5, 12], [4, 6]]
+                                  : [[12, 28], [1, 18], [6, 21], [5, 26], [4, 6]];
+            var next = lines[played];
+            return next && next[0] === f && next[1] === t ? 70 : 0;
+          }
+        }
+        return 0;
+      }
+      // the Ghost of the Past gets lost once the old books run out
+      if (level.vibe === "book" && played >= 12) {
+        noisy = true;
+        list.forEach(function (m) { noise[m] += (Math.random() - 0.5) * 90; });
+      }
       for (var depth = 1; depth <= level.depth && !stop; depth++) {
         var alpha = -INF, iterBest = 0, scored = [];
         for (i = 0; i < list.length; i++) {
@@ -684,10 +732,14 @@
           var score;
           if (noisy) { // every move needs an exact score so the noise is fair
             score = -search(side ^ 1, depth - 1, -INF, INF, 1) + noise[list[i]];
-          } else if (i === 0) score = -search(side ^ 1, depth - 1, -INF, -alpha, 1);
-          else {
-            score = -search(side ^ 1, depth - 1, -alpha - 1, -alpha, 1);
-            if (score > alpha) score = -search(side ^ 1, depth - 1, -INF, -alpha, 1);
+          } else {
+            var extra = bias[list[i]], floor = alpha - extra;
+            if (i === 0) score = -search(side ^ 1, depth - 1, -INF, -floor, 1);
+            else {
+              score = -search(side ^ 1, depth - 1, -floor - 1, -floor, 1);
+              if (score > floor) score = -search(side ^ 1, depth - 1, -INF, -floor, 1);
+            }
+            score += extra;
           }
           unmake(u);
           if (stop) break;
@@ -797,8 +849,79 @@
     } catch (e) {}
   }
 
+  // ================= SEASON 4 SOUNDS =================
+  // All files sit next to script.js. Names are case-sensitive on GitHub Pages.
+  var S4_FILES = {
+    checkmate: ["Checkmate1.mp3", "Checkmate2.mp3"],
+    checkmated: ["get_checkmated.mp3"],
+    intro: ["intro.mp3"],
+    press: ["pressbutton.mp3"],
+    music: ["have-a-jolly-chess-match.mp3"]
+  };
+  var s4Audio = {};
+  Object.keys(S4_FILES).forEach(function (k) {
+    s4Audio[k] = S4_FILES[k].map(function (file) { return new Audio(file); });
+  });
+  var s4Music = s4Audio.music[0];
+  s4Music.loop = true;
+  s4Music.volume = 0.32;
+  var s4MusicOn = load("s4Music", "on") === "on";
+  var s4IntroPlaying = false;
+
+  function playS4(kind) {
+    if (!soundOn) return null;
+    var list = s4Audio[kind];
+    var a = list[Math.random() * list.length | 0];
+    try {
+      a.currentTime = 0;
+      var promise = a.play();
+      if (promise && promise.catch) promise.catch(function () {
+        if (kind === "intro") endS4Intro();
+      });
+    } catch (e) {}
+    return a;
+  }
+
+  // the loop waits for the intro to finish so they don't talk over each other
+  function updateS4Music() {
+    var inS4 = document.body.classList.contains("s4");
+    if (s4IntroPlaying && (!inS4 || !soundOn)) {
+      s4Audio.intro[0].pause();
+      s4IntroPlaying = false;
+    }
+    if (inS4 && soundOn && s4MusicOn && !s4IntroPlaying) {
+      if (s4Music.paused) {
+        var promise = s4Music.play();
+        if (promise && promise.catch) promise.catch(function () {});
+      }
+    } else if (!s4Music.paused) {
+      s4Music.pause();
+    }
+  }
+  function endS4Intro() {
+    s4IntroPlaying = false;
+    updateS4Music();
+  }
+  function startS4Intro() {
+    if (!soundOn) return;
+    s4IntroPlaying = true;
+    updateS4Music();
+    var a = playS4("intro");
+    a.onended = endS4Intro;
+    a.onerror = endS4Intro;
+    if (a.error) endS4Intro(); // file missing or unreadable
+  }
+
+  // every button press while Season 4 is showing (the S4 tab plays the intro instead)
+  document.addEventListener("click", function (e) {
+    if (!document.body.classList.contains("s4")) return;
+    var button = e.target.closest && e.target.closest('button, [role="button"], .season-tab');
+    if (!button || button.dataset.season === "4") return;
+    playS4("press");
+  }, true);
+
   // Browsers may require one more gesture before allowing looping audio.
-  document.addEventListener("pointerdown", function () { updateS3Music(); }, { passive: true });
+  document.addEventListener("pointerdown", function () { updateS3Music(); updateS4Music(); }, { passive: true });
 
   // ---- helpers ----
   function freshBoard() {
@@ -1866,11 +1989,15 @@
     if (gameOver) return;
     gameOver = true;
     gameResult = { winner: winner, reason: reason };
+    var s4Game = mode === "bot" && bot && bot.season === 4;
+    if (s4Game && winner && (reason === "checkmate" || reason === "king-captured")) {
+      playS4(winner === "w" ? "checkmate" : "checkmated");
+    }
     var gid = gameId;
     if (reviewTimer) clearTimeout(reviewTimer);
     reviewTimer = setTimeout(function () {
       if (gid === gameId && gameOver && moveRecords.length) openReview();
-    }, 1800);
+    }, s4Game ? 4500 : 1800);
   }
 
   document.getElementById("btn-review").onclick = openReview;
@@ -2139,7 +2266,9 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       scheduleReviewAdvance(reviewToken, 300);
     }
+    if (!soundOn) Object.keys(s4Audio).forEach(function (k) { s4Audio[k].forEach(function (a) { a.pause(); }); });
     updateS3Music();
+    updateS4Music();
   };
   document.getElementById("btn-mode").onclick = function () {
     document.getElementById("mode-overlay").classList.remove("hidden");
@@ -2150,12 +2279,44 @@
   var botCheat = load("botCheat", "off") === "on";
   var $settings = document.getElementById("settings-overlay");
 
+  // Season 4 music on/off, built here so index.html doesn't need editing
+  (function addS4MusicSetting() {
+    var cheatOn = document.getElementById("cheat-on");
+    var done = document.getElementById("btn-settings-done");
+    if (!done || document.getElementById("s4music-on")) return;
+    var label = document.createElement("p");
+    label.textContent = "Season 4 music";
+    var row = document.createElement("div");
+    row.className = cheatOn.parentNode.querySelectorAll("button").length === 2 ? cheatOn.parentNode.className : "";
+    [["s4music-on", "On"], ["s4music-off", "Off"]].forEach(function (x) {
+      var b = cheatOn.cloneNode(false);
+      b.id = x[0];
+      b.textContent = x[1];
+      row.appendChild(b);
+    });
+    done.parentNode.insertBefore(label, done);
+    done.parentNode.insertBefore(row, done);
+  })();
+  ["on", "off"].forEach(function (state) {
+    var b = document.getElementById("s4music-" + state);
+    if (!b) return;
+    b.onclick = function () {
+      s4MusicOn = state === "on";
+      store("s4Music", state);
+      refreshSettings();
+      updateS4Music();
+    };
+  });
+
   function refreshSettings() {
     document.querySelectorAll("#difficulty-choices button").forEach(function (b) {
       b.classList.toggle("active", b.dataset.diff === difficulty);
     });
     document.getElementById("cheat-on").classList.toggle("active", botCheat);
     document.getElementById("cheat-off").classList.toggle("active", !botCheat);
+    var on = document.getElementById("s4music-on"), off = document.getElementById("s4music-off");
+    if (on) on.classList.toggle("active", s4MusicOn);
+    if (off) off.classList.toggle("active", !s4MusicOn);
   }
   document.getElementById("btn-settings").onclick = function () {
     refreshSettings();
@@ -2202,7 +2363,8 @@
     document.body.classList.toggle("s2", season === 2);
     document.body.classList.toggle("s3", season === 3);
     document.body.classList.toggle("s4", season === 4);
-    document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : "ChessLarp";
+    document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : season === 4 ? "ChessLarp Season 4" : "ChessLarp";
+    updateS4Music();
   }
 
   function refreshSeasonTabs() {
@@ -2250,6 +2412,18 @@
     });
   }
 
+  // add the Season 4 tab if index.html doesn't have one yet
+  (function addS4Tab() {
+    var tabs = document.querySelectorAll(".season-tab");
+    if (!tabs.length || document.querySelector('.season-tab[data-season="4"]')) return;
+    var tab = tabs[tabs.length - 1].cloneNode(false);
+    tab.className = "season-tab";
+    tab.removeAttribute("id");
+    tab.dataset.season = "4";
+    tab.textContent = "Season 4";
+    tabs[tabs.length - 1].parentNode.appendChild(tab);
+  })();
+
   // Season tabs also preview the theme; cancelling restores the active game.
   document.querySelectorAll(".season-tab").forEach(function (tab) {
     tab.onclick = function () {
@@ -2258,6 +2432,7 @@
       applySeasonTheme(rosterSeason);
       renderBotRoster();
       updateS3Music();
+      if (rosterSeason === 4) startS4Intro();
     };
   });
 
@@ -2383,7 +2558,7 @@
       topRating.textContent = "(" + bot.elo + ")";
       topRating.dataset.locked = "1";
       topFlag.textContent = bot.flag;
-      document.getElementById("panel-mode").textContent = bot.season === 3 ? "S3 · Larpers never play" : "Online Chess";
+      document.getElementById("panel-mode").textContent = bot.season === 3 ? "S3 · Larpers never play" : bot.season === 4 ? "S4 · A Jolly Chess Match" : "Online Chess";
       document.querySelector(".panel").classList.toggle("boss-mode", !!bot.boss);
       setBubble(bot.name + " (" + bot.elo + ") has entered the lobby. Good luck!");
       refreshAvatars();
