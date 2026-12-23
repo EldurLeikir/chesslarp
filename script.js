@@ -142,6 +142,56 @@
   ];
   BOTS = BOTS.concat(BOTS_S3);
 
+
+
+    // ================= SEASON 3: LARPERS NEVER PLAY =================
+  // Personalities are applied to legal root moves after the normal search. The
+  // displayed Elo remains bravado; `stockfish` bots use the real local UCI engine.
+  var BOTS_S4 = [
+    { name: "Scrooge", key: "scrooge", season: 3, elo: 2500,
+      level: { depth: 14, noise: 0, time: 2600, style: "wyatt" },
+      img: "wyatt.png", flag: "🤠", tag: "The Alien Gambit Cowboy",
+      taunts: ["This is my town boy!", "Alien Gambit. No refunds."] },
+    { name: "Pearl", key: "pearl", season: 3, elo: 1240,
+      level: { depth: 4, noise: 45, random: 0.08, time: 900, style: "pearl" },
+      img: "pearl.png", flag: "🤠", tag: "Pawn Enthusiast",
+      taunts: ["Pawns are the best pieces", "Every pawn deserves its moment."] },
+    { name: "Bandit", key: "bandit", season: 3, elo: 100,
+      level: { depth: 1, noise: 350, random: 0.55, time: 500, style: "bandit" },
+      img: "bandit.png", flag: "🤠", tag: "Recruiter · Not Here to Win",
+      taunts: ["Me and the boys are plannig to CheckMate the Sheriff you in?", "Forget winning. Join the posse!"] },
+    { name: "Cactus", key: "cactus", season: 3, elo: 420,
+      level: { depth: 2, noise: 120, random: 0.12, time: 700, style: "cactus" },
+      img: "cactus.png", flag: "🌵", tag: "Capture Happy · Hugs Hurting",
+      taunts: ["Give me a hug", "Even a pawn looks huggable. Wait…"] },
+    { name: "Bartender", key: "bartender", season: 3, elo: 69,
+      level: { depth: 1, noise: 500, random: 0.9, time: 400, style: "bartender" },
+      img: "bartender.png", flag: "🤠", tag: "Just Here for the Money",
+      taunts: ["Do ya need a drink or just chess?", "Your money is good at this saloon."] },
+    { name: "Horse", key: "horse", season: 3, elo: 4000, boss: true,
+      level: { depth: 30, noise: 0, time: 4500, style: "horse" },
+      img: "horse.png", flag: "🐴", tag: "Final Boss · Knight Rider",
+      voice: "horse.wav", voiceText: "Neeeeeigh",
+      taunts: ["Neeeeeigh", "Knight move. Knight move. KNIGHT MOVE."] },
+    { name: "StockFish CowBoy", key: "stockfish_cowboy", season: 3, elo: 3650, boss: true,
+      regularOnly: true, stockfish: { depth: 20, movetime: 2800 },
+      level: { depth: 30, noise: 0, time: 4500 },
+      img: "stockfish_cowboy.png", flag: "🤠", tag: "Final Boss · Real Stockfish 19",
+      taunts: ["Its like shooting fish in a barrel!", "UCI says your cowboy hat is losing."] },
+    { name: "Sheriff", key: "sheriff", season: 3, elo: 3500, boss: true,
+      level: { depth: 22, noise: 0, time: 3800, style: "sheriff" },
+      img: "sheriff.png", flag: "⭐", tag: "Final Boss · Aggressive Lawman",
+      taunts: ["You Outlaws know guns but don't know chess", "This town ain't big enough for your king."] },
+    { name: "Tumbleweed", key: "tumbleweed", season: 3, elo: "?", boss: true,
+      regularOnly: true, stockfish: { depth: 26, movetime: 4200 },
+      level: { depth: 36, noise: 0, time: 6000, style: "tumbleweed" },
+      img: "tumbleweed.png", flag: "🌵", tag: "Final Boss · Really Hard to Beat",
+      voice: "tumbleweed.wav", voiceText: "... whistling wind noises ...",
+      taunts: ["*... whistling wind noises ...*", "*... rolls ominously toward your king ...*"] }
+  ];
+  BOTS = BOTS.concat(BOTS_S4);
+
+
   // ================= SEASON 2: RANDOM EVENTS =================
   // Up to 3 random events per match, rolled at game start. Frequent, but not
   // every game. // season 2 — events only change the larp rules humans play
@@ -2161,6 +2211,7 @@
       tab.classList.toggle("active-s1", season === 1 && rosterSeason === 1);
       tab.classList.toggle("active-s2", season === 2 && rosterSeason === 2);
       tab.classList.toggle("active-s3", season === 3 && rosterSeason === 3);
+      tab.classList.toggle("active-s4", season === 4 && rosterSeason === 4);
       tab.setAttribute("aria-pressed", rosterSeason === season ? "true" : "false");
     });
   }
