@@ -2151,6 +2151,7 @@
   function applySeasonTheme(season) {
     document.body.classList.toggle("s2", season === 2);
     document.body.classList.toggle("s3", season === 3);
+    document.body.classList.toggle("s4", season === 4);
     document.title = season === 3 ? "Chesslarp Season 3: Larpers never play" : "ChessLarp";
   }
 
