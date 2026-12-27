@@ -2,16 +2,16 @@
 :root {
   /* Core Season 1 Palette */
   --bg: #302e2a;
-  --panel: #211d30;
-  --panel-2: #191626;
+  --panel: #252421;
+  --panel-2: #252421;
   --text: #f7f5ff;
   --muted: #a9a2c2;
-  --btn: #2f2945;
+  --btn: #5a135f;
   --btn-hover: #3d3559;
 
   /* Season 1 Accents (Meme Neon + Boss Crimson) */
-  --s1-accent: #9d4edd;
-  --s1-accent-glow: rgba(157, 78, 221, 0.45);
+  --s1-accent: #d300ff;
+  --s1-accent-glow: rgba(211, 0, 255, 0.45);
   --s1-cyan: #00f5d4;
   --s1-boss: #ff2a5f;
   --s1-boss-glow: rgba(255, 42, 95, 0.5);
